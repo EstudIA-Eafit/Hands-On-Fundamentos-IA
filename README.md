@@ -12,6 +12,7 @@ sesion-1/index.html           Sesión 1: Pide bien y verifica (4 pasos, 50 min)
 sesion-2/index.html           Sesión 2: laboratorio individual (30 min) y reto en parejas (40 min)
 sesion-3/index.html           Sesión 3: verificar afirmaciones, individual (30 min) y en parejas (40 min)
 sesion-4/index.html           Sesión 4: datos, trato justo y decisiones revisables, individual (35 min) y en parejas (45 min)
+sesion-5/index.html           Sesión 5: flujos de productividad con revisión humana, individual (35 min) y en parejas (45 min)
 .github/workflows/pages.yml   Despliegue automático en GitHub Pages
 ```
 
@@ -45,8 +46,11 @@ Direcciones para compartir (un código QR en la primera diapositiva funciona bie
 - Sesión 4, portada: `https://usuario.github.io/repositorio/sesion-4/`
 - Sesión 4, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-4/#laboratorio-1`
 - Sesión 4, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-4/#laboratorio-2`
+- Sesión 5, portada: `https://usuario.github.io/repositorio/sesion-5/`
+- Sesión 5, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-5/#laboratorio-1`
+- Sesión 5, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-5/#laboratorio-2`
 
-Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 y 4) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
+Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3, 4 y 5) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
 
 Cada cambio que subas a `main` se publica solo.
 
@@ -58,9 +62,13 @@ Cada cambio que subas a `main` se publica solo.
 
 ## Probar antes de la clase
 
-Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
+Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
 
 Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al final del laboratorio.
+
+## Cambiar el contenido de la sesión 5
+
+Todo está en `sesion-5/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: las reglas del caso, los temas y tipos, las ocho tarjetas con su clasificación de referencia, las pruebas de contraste, los dos resúmenes simulados, el flujo de referencia, los elementos de la instrucción y la referencia de recuentos. Todo lo que aparece como respuesta de la IA es simulado y está rotulado como "Respuesta simulada para el ejercicio".
 
 ## Cambiar el contenido de la sesión 4
 

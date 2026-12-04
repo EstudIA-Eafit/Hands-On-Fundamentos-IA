@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Práctica de la sesión 6 de Fundamentos de IA: crear imágenes, audio y video con IA.">
+<title>Sesión 6 · Fundamentos de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #faf6ee;
+  --superficie: #ffffff;
+  --hundido: #f1ebdf;
+  --tinta: #1c2430;
+  --suave: #4f5a6b;
+  --linea: #d5ccba;
+  --primario: #0f5e5a;
+  --primario-tinta: #ffffff;
+  --primario-suave: #dcefec;
+  --marcador: #ffe14d;
+  --marcador-tinta: #1c1a05;
+  --aviso-fondo: #fff4c7;
+  --sombra: 0 1px 2px rgba(28, 36, 48, .06), 0 6px 20px rgba(28, 36, 48, .06);
+  --conf: #1b6e3c;   --conf-fondo: #d9f2e0;   --conf-tinta: #ffffff;
+  --contra: #ad3118; --contra-fondo: #fbded6; --contra-tinta: #ffffff;
+  --duda: #8a5300;   --duda-fondo: #fdecc8;   --duda-tinta: #ffffff;
+  --nada: #5b6575;   --nada-fondo: #e4e7ee;   --nada-tinta: #ffffff;
+  --titulos: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --texto: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12171d;
+    --superficie: #1b222b;
+    --hundido: #151b22;
+    --tinta: #eef1f5;
+    --suave: #aab4c3;
+    --linea: #364150;
+    --primario: #74d9cf;
+    --primario-tinta: #082422;
+    --primario-suave: #17393a;
+    --marcador: #f5d63a;
+    --marcador-tinta: #1c1a05;
+    --aviso-fondo: #3a3211;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+    --conf: #7fdc9f;   --conf-fondo: #173d27;   --conf-tinta: #0b1f12;
+    --contra: #ff9d85; --contra-fondo: #4a2018; --contra-tinta: #2a0d07;
+    --duda: #f2c062;   --duda-fondo: #3d2e10;   --duda-tinta: #261a03;
+    --nada: #aab4c3;   --nada-fondo: #2b3340;   --nada-tinta: #12171d;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font-family: var(--texto); font-size: 1rem; line-height: 1.55;
+}
+h1, h2, h3 { font-family: var(--titulos); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0 0 .8rem; }
+a { color: var(--primario); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--primario); outline-offset: 3px; border-radius: 6px; }
+h2:focus, h3:focus { outline: none; }
+.oculto-visual {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.ancho { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+
+/* Encabezados */
+.cabecera { padding: 1.1rem 0 .4rem; }
+.volver { margin: 0 0 .7rem; font-size: .95rem; }
+.volver a { display: inline-block; padding: .3rem 0; font-weight: 700; text-decoration: none; }
+.volver a:hover { text-decoration: underline; }
+.sobretitulo {
+  font-size: .82rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--suave); font-weight: 700; margin: 0 0 .3rem;
+}
+.cabecera h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: -.01em; }
+.barra { padding: .7rem 0 .5rem; }
+.barra .ancho { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; }
+.barra a { font-weight: 700; text-decoration: none; padding: .3rem 0; }
+.barra a:hover { text-decoration: underline; }
+.barra span { color: var(--suave); font-weight: 700; font-size: .93rem; }
+
+/* Navegación de pasos */
+.pasos {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--fondo); border-bottom: 1px solid var(--linea); padding: .5rem 0;
+}
+.pasos ol { list-style: none; margin: 0; padding: 0; display: flex; gap: .4rem; }
+.pasos li { flex: 0 0 auto; min-width: 0; }
+.pasos li.actual { flex: 1 1 auto; }
+.pasos a {
+  display: flex; align-items: center; gap: .5rem;
+  min-height: 3rem; padding: .35rem .6rem .35rem .4rem;
+  border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--superficie); color: var(--tinta); text-decoration: none;
+}
+.pasos .num {
+  flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700;
+  background: var(--hundido); color: var(--tinta);
+}
+.pasos .txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.pasos .nom { font-weight: 700; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pasos .tmp { font-size: .76rem; color: var(--suave); white-space: nowrap; }
+.pasos li.hecho .num { background: var(--primario-suave); color: var(--primario); }
+.pasos li.actual a { background: var(--primario); border-color: var(--primario); color: var(--primario-tinta); }
+.pasos li.actual .num { background: var(--primario-tinta); color: var(--primario); }
+.pasos li.actual .tmp { color: inherit; opacity: .9; }
+@media (max-width: 43.99rem) {
+  .pasos ol { align-items: stretch; }
+  .pasos a { height: 100%; border-radius: 16px; }
+  .pasos li.actual a { padding: .35rem .5rem .35rem .4rem; gap: .4rem; }
+  .pasos li.actual .nom { white-space: normal; overflow: visible; font-size: .82rem; }
+  .pasos li:not(.actual) a { flex-direction: column; justify-content: center; gap: .1rem; padding: .3rem .2rem; min-width: 2.8rem; }
+  .pasos li:not(.actual) .num { width: 1.6rem; height: 1.6rem; font-size: .9rem; }
+  .pasos li:not(.actual) .tmp { font-size: .7rem; }
+  .pasos li:not(.actual) .nom,
+  .pasos ol.muchos li .nom {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%);
+  }
+  .pasos ol.muchos { gap: .3rem; }
+  .pasos ol.muchos li, .pasos ol.muchos li.actual { flex: 1 1 0; }
+  .pasos ol.muchos li a { flex-direction: column; justify-content: center; gap: .1rem; padding: .3rem .1rem; min-width: 0; }
+  .pasos ol.muchos li .num { width: 1.6rem; height: 1.6rem; font-size: .9rem; }
+  .pasos ol.muchos li .tmp { font-size: .64rem; }
+}
+@media (min-width: 44rem) {
+  .pasos li, .pasos li.actual { flex: 1 1 0; }
+  .pasos .nom { white-space: normal; }
+}
+
+/* Contenido */
+main { padding: 1.2rem 0 1rem; min-width: 0; }
+.paso-cab { margin-bottom: 1rem; }
+.paso-cab .meta { color: var(--suave); font-weight: 700; font-size: .88rem; margin: 0 0 .2rem; }
+.paso-cab h2 { font-size: clamp(1.45rem, 4.5vw, 1.9rem); font-weight: 800; }
+.paso-cab p { margin: .5rem 0 0; color: var(--suave); }
+h3 { font-size: 1.18rem; font-weight: 600; margin-bottom: .5rem; }
+
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 18px; padding: 1rem; margin-bottom: 1rem; box-shadow: var(--sombra);
+  min-width: 0;
+}
+.tarjeta > :last-child { margin-bottom: 0; }
+.tarjeta ol, .tarjeta ul { margin: 0 0 .8rem; padding-left: 1.3rem; }
+.tarjeta li { margin-bottom: .25rem; }
+.nota {
+  background: var(--aviso-fondo); border-left: 5px solid var(--marcador);
+  border-radius: 10px; padding: .75rem .9rem; margin-bottom: 1rem;
+}
+.nota > :last-child { margin-bottom: 0; }
+.consejo {
+  display: flex; gap: .6rem; align-items: flex-start;
+  background: var(--primario-suave); border-left: 5px solid var(--primario);
+  border-radius: 10px; padding: .65rem .85rem; margin: 0 0 1rem;
+}
+.consejo b { font-family: var(--titulos); }
+.cierre {
+  font-family: var(--titulos); font-weight: 600; font-size: 1.12rem; line-height: 1.3;
+  border-left: 5px solid var(--marcador); padding: .3rem 0 .3rem .8rem; margin: 0 0 .8rem;
+}
+.rotulo {
+  display: inline-block; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--marcador); color: var(--marcador-tinta); border-radius: 6px; padding: .2rem .5rem; margin-bottom: .5rem;
+}
+.cita {
+  margin: 0 0 .8rem; padding: .85rem .95rem; background: var(--hundido);
+  border-radius: 14px; border: 1px dashed var(--linea); font-style: italic;
+}
+
+/* Botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 3rem; padding: .6rem 1.15rem; border-radius: 999px;
+  border: 2px solid var(--primario); background: var(--primario); color: var(--primario-tinta);
+  font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+}
+.boton.claro { background: transparent; color: var(--primario); }
+.boton.chico { min-height: 2.6rem; padding: .35rem .9rem; font-size: .95rem; }
+.boton:active { transform: translateY(1px); }
+.boton:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.fila { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+.estado { color: var(--suave); font-size: .95rem; margin: 0 0 .8rem; }
+.estado:empty { display: none; }
+
+/* Campos */
+.campo { margin-bottom: .9rem; }
+.campo > label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.ayuda { display: block; font-weight: 400; color: var(--suave); font-size: .93rem; }
+textarea, select, input[type="text"] {
+  width: 100%; font: inherit; color: var(--tinta); background: var(--fondo);
+  border: 2px solid var(--linea); border-radius: 12px; padding: .6rem .7rem;
+}
+textarea { min-height: 5.2rem; resize: vertical; }
+textarea.corto { min-height: 3.3rem; }
+textarea.alto { min-height: 9rem; }
+select, input[type="text"] { min-height: 3rem; }
+textarea:focus-visible, select:focus-visible, input[type="text"]:focus-visible { border-color: var(--primario); outline-offset: 1px; }
+textarea::placeholder, input::placeholder { color: var(--suave); opacity: .85; }
+fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
+
+.opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opciones label { position: relative; display: block; flex: 1 1 auto; cursor: pointer; }
+.opciones input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opciones label > span {
+  display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center;
+  min-height: 2.9rem; padding: .45rem .9rem; border-radius: 12px;
+  border: 2px solid var(--linea); background: var(--superficie); font-weight: 700;
+}
+.opciones input:checked + span { background: var(--primario); border-color: var(--primario); color: var(--primario-tinta); }
+.opciones input:focus-visible + span { outline: 3px solid var(--primario); outline-offset: 3px; }
+.opciones.columna { display: grid; grid-template-columns: 1fr; }
+.opciones.columna label > span { justify-content: flex-start; text-align: left; }
+
+.casilla {
+  display: flex; gap: .7rem; align-items: flex-start; cursor: pointer;
+  padding: .65rem .8rem; border: 2px solid var(--linea); border-radius: 14px;
+  background: var(--superficie); font-weight: 700; margin-bottom: .5rem;
+}
+.casilla input { flex: none; width: 1.5rem; height: 1.5rem; margin: .1rem 0 0; accent-color: var(--primario); }
+
+.salida {
+  white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0 0 .8rem;
+  background: var(--hundido); border: 1px dashed var(--linea); border-radius: 12px;
+  padding: .8rem .9rem; -webkit-user-select: text; user-select: text;
+}
+.salida.chica { font-size: .9rem; max-height: 22rem; overflow: auto; }
+
+.sugerencias { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; padding: 0; list-style: none; }
+.ficha {
+  font: inherit; font-size: .95rem; color: var(--tinta); cursor: pointer; text-align: left;
+  min-height: 2.75rem; padding: .4rem .85rem; border-radius: 999px;
+  border: 1.5px solid var(--primario); background: var(--primario-suave);
+}
+.ficha:hover { background: var(--superficie); }
+
+/* Estados: ícono + texto + color */
+.ico {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%;
+}
+.ico svg { width: 1rem; height: 1rem; display: block; }
+.ico.est-ok { background: var(--conf); color: var(--conf-tinta); }
+.ico.est-no { background: var(--contra); color: var(--contra-tinta); }
+.ico.est-duda { background: var(--duda); color: var(--duda-tinta); }
+.ico.est-info { background: var(--primario); color: var(--primario-tinta); }
+.resultado {
+  display: flex; gap: .55rem; align-items: flex-start; border-radius: 12px; padding: .65rem .8rem; margin: 0 0 .8rem;
+  border-left: 5px solid;
+}
+.resultado p { margin: 0; }
+.resultado.est-ok { background: var(--conf-fondo); border-color: var(--conf); }
+.resultado.est-no { background: var(--contra-fondo); border-color: var(--contra); }
+.resultado.est-duda { background: var(--duda-fondo); border-color: var(--duda); }
+
+/* Portada */
+.ideas { margin: 0 0 1.2rem; padding-left: 1.2rem; }
+.ideas li { margin-bottom: .45rem; }
+.menu { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 44rem) { .menu { grid-template-columns: 1fr 1fr; } }
+.lab {
+  position: relative; background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 18px; padding: 1rem; box-shadow: var(--sombra);
+}
+.lab:hover, .lab:focus-within { border-color: var(--primario); }
+.lab h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: .35rem; }
+.lab h3 a { color: inherit; text-decoration: none; }
+.lab h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.lab p { margin-bottom: .5rem; }
+.lab .datos { color: var(--suave); font-size: .93rem; font-weight: 700; margin-bottom: .9rem; }
+.lab .abrir {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: .6rem 1.15rem; border-radius: 999px;
+  background: var(--primario); color: var(--primario-tinta); font-weight: 700;
+}
+.reglas-juego { border: 2px solid var(--primario); }
+.reglas-juego ol { margin-bottom: 0; }
+
+/* Ficha del taller: plegable y siempre a mano */
+.ficha-taller {
+  background: var(--hundido); border: 1px solid var(--linea); border-radius: 18px;
+  padding: .3rem .95rem; margin-bottom: 1rem;
+}
+.ficha-taller[open] { padding-bottom: .95rem; }
+.ficha-taller > summary { font-size: 1.02rem; }
+.ficha-taller dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; margin: .3rem 0 0; }
+.ficha-taller dt { font-weight: 700; color: var(--suave); }
+.ficha-taller dd { margin: 0; font-weight: 700; }
+@media (min-width: 64rem) {
+  .ficha-taller { position: sticky; top: 4.6rem; z-index: 3; box-shadow: var(--sombra); }
+}
+
+/* Herramienta de afiche */
+.afiche { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.afiche > div { min-width: 0; }
+@media (min-width: 52rem) {
+  .afiche { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .afiche .vista-previa { position: sticky; top: 5rem; }
+}
+.lienzo-marco {
+  background: repeating-conic-gradient(var(--hundido) 0 25%, var(--superficie) 0 50%) 0 0 / 22px 22px;
+  border: 1px solid var(--linea); border-radius: 14px; padding: .6rem; text-align: center; margin-bottom: .8rem;
+}
+.lienzo-marco canvas { max-width: 100%; max-height: 72vh; height: auto; display: block; margin: 0 auto; border-radius: 6px; box-shadow: var(--sombra); }
+.cargar {
+  display: flex; flex-direction: column; gap: .3rem; align-items: flex-start;
+  border: 2px dashed var(--primario); border-radius: 14px; padding: .9rem; margin-bottom: .9rem; background: var(--primario-suave);
+}
+.cargar input[type="file"] { font: inherit; max-width: 100%; }
+.cargar input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700; min-height: 2.8rem; padding: .4rem 1rem; margin-right: .7rem;
+  border-radius: 999px; border: 2px solid var(--primario); background: var(--primario); color: var(--primario-tinta); cursor: pointer;
+}
+
+/* Laboratorio 2 */
+.crono {
+  text-align: center; background: var(--superficie); border: 2px solid var(--primario); border-radius: 22px;
+  padding: 1rem; margin-bottom: 1rem; box-shadow: var(--sombra);
+}
+.crono .tiempo {
+  font-family: var(--titulos); font-weight: 800; font-size: clamp(3.2rem, 14vw, 5.5rem); line-height: 1;
+  font-variant-numeric: tabular-nums; margin: .2rem 0 .8rem;
+}
+.crono .fila { justify-content: center; }
+.crono .boton { min-width: 8.5rem; min-height: 3.4rem; font-size: 1.05rem; }
+.lecturas { list-style: none; padding: 0 !important; margin: 0 0 .8rem !important; display: grid; gap: .45rem; }
+.lecturas li { display: flex; gap: .55rem; align-items: center; margin: 0; padding: .45rem .7rem; border-radius: 12px; border-left: 5px solid; }
+.lecturas li.est-ok { background: var(--conf-fondo); border-color: var(--conf); }
+.lecturas li.est-no { background: var(--contra-fondo); border-color: var(--contra); }
+.lecturas li.est-duda { background: var(--duda-fondo); border-color: var(--duda); }
+.escenas { width: 100%; border-collapse: separate; border-spacing: 0 .6rem; margin-top: -.6rem; }
+.escenas th { text-align: left; font-weight: 700; padding: 0 .4rem; }
+.escenas td { vertical-align: top; padding: 0 .4rem; }
+.escenas td:first-child { font-family: var(--titulos); font-weight: 800; white-space: nowrap; padding-top: .7rem; }
+@media (max-width: 40rem) {
+  .escenas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+  .escenas, .escenas tbody, .escenas tr, .escenas td { display: block; width: 100%; }
+  .escenas tr { border: 1px solid var(--linea); border-radius: 14px; padding: .7rem .7rem .2rem; margin-bottom: .7rem; }
+  .escenas td { padding: 0 0 .6rem; }
+  .escenas td:first-child { padding-top: 0; }
+  .escenas .rot-movil { display: block; font-weight: 700; margin-bottom: .25rem; }
+}
+.rot-movil { display: none; }
+.revision { width: 100%; border-collapse: collapse; }
+.revision th, .revision td { padding: .55rem .4rem; border-bottom: 1px solid var(--linea); text-align: left; }
+.revision td.c { text-align: center; width: 7.5rem; }
+.revision th.c { text-align: center; }
+.revision input { width: 1.5rem; height: 1.5rem; accent-color: var(--primario); cursor: pointer; }
+.pasos-vids { list-style: none; padding: 0 !important; counter-reset: vids; }
+.pasos-vids li { margin: 0; }
+.pasos-vids .casilla span::before { counter-increment: vids; content: counter(vids) ". "; }
+
+/* Pie */
+.avance { display: flex; justify-content: space-between; gap: .6rem; margin: 1.4rem 0 1rem; }
+.avance .boton { min-width: 8rem; }
+.avance .derecha { margin-left: auto; }
+.pie { border-top: 1px solid var(--linea); padding: 1rem 0 2rem; color: var(--suave); font-size: .92rem; }
+.pie p { margin: 0 0 .4rem; }
+.enlace {
+  font: inherit; color: var(--suave); background: none; border: 0; padding: .4rem 0;
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vista { animation: entra .25s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera" id="cabecera">
+  <div class="ancho">
+    <p class="volver"><a href="../index.html">‹ Todos los laboratorios</a></p>
+    <p class="sobretitulo">Fundamentos de IA · Sesión 6 de 8</p>
+    <h1>Crear imágenes, audio y video con IA</h1>
+  </div>
+</header>
+
+<div class="barra" id="barra" hidden>
+  <div class="ancho">
+    <a href="#inicio">‹ Sesión 6</a>
+    <span id="barra-titulo"></span>
+  </div>
+</div>
+
+<nav class="pasos" id="nav" aria-label="Pasos" hidden>
+  <div class="ancho"><ol id="nav-pasos"></ol></div>
+</nav>
+
+<main class="ancho">
+
+  <details class="ficha-taller" id="ficha" hidden>
+    <summary>Ficha del taller</summary>
+    <div id="ficha-cuerpo"></div>
+  </details>
+
+  <!-- PORTADA -->
+  <section class="vista" data-vista="inicio" aria-labelledby="t-inicio">
+    <h2 id="t-inicio" class="oculto-visual" tabindex="-1">Inicio de la sesión 6</h2>
+    <p><strong>Hoy vas a crear.</strong> Un afiche con una imagen hecha con IA y, en pareja, un video corto con tu propia voz. Prueba, edita y vuelve a probar: así se aprende a dirigir a la IA.</p>
+    <ul class="ideas">
+      <li>Una buena instrucción de imagen dice qué se ve, el estilo, los colores, el encuadre y el formato.</li>
+      <li>Edita de a una cosa por vez. Si pides muchas, la IA puede cambiar lo que ya estaba bien.</li>
+      <li>El texto del afiche lo pones tú: así queda bien escrito y con los datos correctos.</li>
+      <li>Antes de compartir, revisa rápido que los datos estén bien en la imagen y en el audio.</li>
+    </ul>
+
+    <div class="tarjeta reglas-juego">
+      <h3>Reglas de juego</h3>
+      <ol class="reglas-lista"></ol>
+    </div>
+
+    <ul class="menu" aria-label="Partes de la práctica">
+      <li class="lab">
+        <span class="rotulo">Laboratorio 1 · Individual</span>
+        <h3><a href="#laboratorio-1">El afiche del taller</a></h3>
+        <p>Crea una imagen con Gemini, edítala y súmale el texto del taller.</p>
+        <p class="datos">4 pasos · 35 minutos</p>
+        <span class="abrir" aria-hidden="true">Abrir el laboratorio 1</span>
+      </li>
+      <li class="lab">
+        <span class="rotulo">Laboratorio 2 · En parejas</span>
+        <h3><a href="#laboratorio-2">El video de 20 segundos</a></h3>
+        <p>Escribe el guion, graba tu voz y arma el video en Google Vids.</p>
+        <p class="datos">6 pasos y un cierre · 45 minutos</p>
+        <span class="abrir" aria-hidden="true">Abrir el laboratorio 2</span>
+      </li>
+    </ul>
+
+    <div class="nota">
+      <p><strong>El taller es ficticio.</strong> Trabaja en computador. Si estás en celular, trabaja con un compañero. Esta página no se conecta a ninguna IA ni sube archivos: lo que cargues se procesa solo en tu navegador.</p>
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO 1 ============ -->
+
+  <section class="vista" data-vista="laboratorio-1-paso-1" aria-labelledby="t-a1" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 1 de 4 · 7 minutos</p>
+      <h2 id="t-a1" tabindex="-1">Arma tu instrucción</h2>
+      <p>Describe la imagen del afiche. Escribe con tus palabras o toca las sugerencias para sumarlas.</p>
+    </div>
+    <div class="tarjeta" id="constructor"></div>
+    <div class="tarjeta">
+      <h3>Se agregan al final</h3>
+      <p class="ayuda">Estas condiciones dejan la imagen lista para que tú le pongas el texto.</p>
+      <label class="casilla"><input type="checkbox" data-campo="l1.cond.espacio"><span id="texto-espacio">Deja un espacio libre en la parte superior para agregar texto después</span></label>
+      <div class="campo" style="margin:.1rem 0 .7rem 2.7rem">
+        <label for="pos-espacio">¿Dónde va el espacio libre? <span class="ayuda">Ponlo donde irá la franja de texto del afiche.</span></label>
+        <select id="pos-espacio" data-campo="l1.posEspacio" style="max-width:14rem">
+          <option value="superior">En la parte superior</option>
+          <option value="inferior">En la parte inferior</option>
+        </select>
+      </div>
+      <label class="casilla"><input type="checkbox" data-campo="l1.cond.sinTexto"><span>No escribas ningún texto ni letras en la imagen</span></label>
+      <label class="casilla"><input type="checkbox" data-campo="l1.cond.sinPersonas"><span>Sin personas reales ni logos</span></label>
+    </div>
+    <div class="tarjeta">
+      <h3>Tu instrucción completa</h3>
+      <pre class="salida" id="instruccion" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-instr">Copiar</button>
+      </div>
+      <p class="estado" id="estado-instr" aria-live="polite"></p>
+    </div>
+    <p class="consejo"><span><b>Consejo.</b> Gemini gratuito tiene un límite diario de imágenes. Revisa tu instrucción antes de enviarla.</span></p>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-2" aria-labelledby="t-a2" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 2 de 4 · 12 minutos</p>
+      <h2 id="t-a2" tabindex="-1">Genera y edita</h2>
+      <p>Primero la imagen; después, dos ediciones cortas, una a la vez.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>1. Genera la imagen</h3>
+      <ol>
+        <li>Abre Gemini: <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com<span class="oculto-visual"> (se abre en una pestaña nueva)</span></a>.</li>
+        <li>Pega tu instrucción del paso 1 y envíala.</li>
+        <li>Mira el resultado con calma. ¿Se parece a lo que pediste?</li>
+      </ol>
+    </div>
+    <div class="tarjeta">
+      <h3>2. Edítala dos veces</h3>
+      <p>En la misma conversación, pide un cambio corto. Toca una sugerencia para copiarla, o escribe la tuya.</p>
+      <ul class="sugerencias" id="sug-ediciones" aria-label="Sugerencias de edición"></ul>
+      <p class="estado" id="estado-edicion" aria-live="polite"></p>
+      <div class="campo">
+        <label for="ed1">Edición 1: qué pedí</label>
+        <input type="text" id="ed1" data-campo="l1.ed1">
+      </div>
+      <fieldset>
+        <legend>¿Qué pasó en la edición 1?</legend>
+        <div class="opciones columna" id="res-ed1"></div>
+      </fieldset>
+      <div class="campo">
+        <label for="ed2">Edición 2: qué pedí</label>
+        <input type="text" id="ed2" data-campo="l1.ed2">
+      </div>
+      <fieldset>
+        <legend>¿Qué pasó en la edición 2?</legend>
+        <div class="opciones columna" id="res-ed2"></div>
+      </fieldset>
+    </div>
+    <p class="consejo"><span><b>Consejo.</b> Si la edición cambió todo, pide una sola cosa y sé más específico.</span></p>
+    <div class="tarjeta">
+      <h3>3. Descarga tu imagen</h3>
+      <p>Abre la imagen que más te guste en Gemini y usa el botón de descargar (una flecha hacia abajo). En el computador queda en la carpeta Descargas. La vas a usar en el paso 3.</p>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-3" aria-labelledby="t-a3" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 3 de 4 · 10 minutos</p>
+      <h2 id="t-a3" tabindex="-1">Agrega el texto</h2>
+      <p>Carga tu imagen y arma el afiche. La imagen no sale de tu navegador.</p>
+    </div>
+    <div class="afiche">
+      <div>
+        <div class="cargar">
+          <label for="archivo"><strong>Tu imagen de Gemini</strong></label>
+          <input type="file" id="archivo" accept="image/*">
+          <span class="ayuda" id="archivo-estado">Todavía no cargas una imagen. Mientras tanto ves un fondo de ejemplo.</span>
+        </div>
+        <div id="aviso-recorte" aria-live="polite"></div>
+        <div class="campo">
+          <label for="formato-afiche">Formato del afiche</label>
+          <select id="formato-afiche" data-campo="l1.formatoAfiche">
+            <option value="">Según mi instrucción</option>
+            <option value="vertical">Vertical (afiche)</option>
+            <option value="cuadrado">Cuadrado (publicaciones)</option>
+            <option value="horizontal">Horizontal (pantalla)</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Texto del afiche</legend>
+          <div id="lineas"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Posición de la franja de texto</legend>
+          <div class="opciones">
+            <label><input type="radio" name="l1.franja" value="arriba"><span>Arriba</span></label>
+            <label><input type="radio" name="l1.franja" value="abajo"><span>Abajo</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Estilo de la franja</legend>
+          <div class="opciones">
+            <label><input type="radio" name="l1.estilo" value="oscura"><span>Oscura, letras claras</span></label>
+            <label><input type="radio" name="l1.estilo" value="clara"><span>Clara, letras oscuras</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Tamaño del texto</legend>
+          <div class="opciones">
+            <label><input type="radio" name="l1.tamano" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="l1.tamano" value="grande"><span>Grande</span></label>
+          </div>
+        </fieldset>
+        <label class="casilla"><input type="checkbox" data-campo="l1.ocultarRotulo"><span>Ocultar el rótulo "Ilustración generada con IA"</span></label>
+        <p class="ayuda" id="aviso-rotulo" hidden>Recuerda: rotular lo que hizo la IA es una de las reglas de juego.</p>
+      </div>
+      <div class="vista-previa">
+        <div class="lienzo-marco">
+          <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa del afiche"></canvas>
+        </div>
+        <div class="fila">
+          <button type="button" class="boton" id="btn-descargar-afiche">Descargar mi afiche</button>
+        </div>
+        <p class="estado" id="estado-afiche" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="cierre">El texto quedó bien escrito porque lo agregaste tú, no la IA.</p>
+    <div class="nota"><p><strong>Guarda tu afiche:</strong> lo vas a usar en el laboratorio 2.</p></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-4" aria-labelledby="t-a4" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 4 de 4 · 6 minutos</p>
+      <h2 id="t-a4" tabindex="-1">Texto alternativo y cierre</h2>
+      <p>El texto alternativo describe la imagen para quien no la puede ver: dice lo esencial y para qué sirve.</p>
+    </div>
+    <div class="tarjeta">
+      <fieldset>
+        <legend>¿Cuál es el mejor texto alternativo para el afiche?</legend>
+        <div class="opciones columna" id="alt-opciones"></div>
+      </fieldset>
+      <div id="alt-res" aria-live="polite"></div>
+    </div>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="alt-propio">El texto alternativo de tu afiche <span class="ayuda">Di para qué sirve, los datos del taller y, en pocas palabras, qué muestra la ilustración.</span></label>
+        <textarea id="alt-propio" data-campo="l1.altPropio"></textarea>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Tu resumen</h3>
+      <pre class="salida chica" id="resumen-l1" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-l1">Copiar</button>
+        <button type="button" class="boton claro" id="btn-descargar-l1">Descargar como .txt</button>
+      </div>
+      <p class="estado" id="estado-l1" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO 2 ============ -->
+
+  <section class="vista" data-vista="laboratorio-2-paso-1" aria-labelledby="t-b1" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 1 de 7 · 10 minutos</p>
+      <h2 id="t-b1" tabindex="-1">El guion de audio</h2>
+      <p>Van a hacer un video de unos 20 segundos para invitar al taller.</p>
+    </div>
+    <div class="nota">
+      <p><strong>Cómo se trabaja.</strong> Están en una sala de Zoom de dos personas. Una persona comparte pantalla y arma el video; la otra escribe el guion y graba la voz.</p>
+      <p>Si alguien está en celular, genera la imagen o escribe el guion, y su compañero arma el video en el computador.</p>
+      <p>Tengan a mano el afiche del laboratorio 1.</p>
+    </div>
+    <div class="tarjeta reglas-juego">
+      <h3>Reglas de juego</h3>
+      <ol class="reglas-lista"></ol>
+    </div>
+    <div class="tarjeta">
+      <h3>Pídanle el guion a la IA</h3>
+      <fieldset>
+        <legend>Tono</legend>
+        <div class="opciones" id="tonos"></div>
+      </fieldset>
+      <pre class="salida" id="instr-guion" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-guion">Copiar</button>
+      </div>
+      <p class="estado" id="estado-guion" aria-live="polite"></p>
+    </div>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="guion">Su guion <span class="ayuda">Pega lo que respondió la IA y ajústalo, o usa el guion base.</span></label>
+        <textarea id="guion" class="alto" data-campo="l2.guion"></textarea>
+      </div>
+      <div class="fila">
+        <button type="button" class="boton claro" id="btn-guion-base">Usar el guion base</button>
+      </div>
+    </div>
+    <div class="consejo"><span><b>Consejos.</b> Frases cortas. Una idea por frase. Los datos importantes, al principio.</span></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-2" aria-labelledby="t-b2" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 2 de 7 · 5 minutos</p>
+      <h2 id="t-b2" tabindex="-1">Cronometra la lectura</h2>
+      <p>Lee el guion en voz alta. Toca Iniciar al empezar y Detener al terminar. Prueba las veces que quieras.</p>
+    </div>
+    <details>
+      <summary>Ver el guion</summary>
+      <div class="salida" id="ver-guion"></div>
+    </details>
+    <div class="crono" role="group" aria-label="Cronómetro">
+      <div class="tiempo" id="crono-tiempo" role="timer" aria-live="off" aria-atomic="true">0,0 s</div>
+      <div class="fila">
+        <button type="button" class="boton" id="crono-iniciar">Iniciar</button>
+        <button type="button" class="boton claro" id="crono-detener" disabled>Detener</button>
+        <button type="button" class="boton claro" id="crono-reiniciar">Reiniciar</button>
+      </div>
+      <p class="oculto-visual" id="crono-anuncio" aria-live="assertive" aria-atomic="true"></p>
+    </div>
+    <div class="tarjeta">
+      <h3>Lecturas</h3>
+      <ul class="lecturas" id="lecturas"></ul>
+      <p class="estado" id="sin-lecturas">Todavía no hay lecturas.</p>
+      <div class="fila">
+        <button type="button" class="boton claro chico" id="crono-borrar">Borrar las lecturas</button>
+      </div>
+      <p class="ayuda">Entre 15 y 25 segundos está bien.</p>
+    </div>
+    <div class="nota"><p>Esto mide una lectura en voz alta, no el audio final. Al terminar el video, revisa su duración en Google Vids.</p></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-3" aria-labelledby="t-b3" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 3 de 7 · 5 minutos</p>
+      <h2 id="t-b3" tabindex="-1">El guion visual</h2>
+      <p>Decidan qué se ve mientras se escucha cada parte. Dos o tres escenas son suficientes.</p>
+    </div>
+    <div class="tarjeta">
+      <table class="escenas">
+        <caption class="oculto-visual">Guion visual</caption>
+        <thead><tr><th scope="col">Escena</th><th scope="col">Qué se ve</th><th scope="col">Qué se escucha</th></tr></thead>
+        <tbody id="escenas"></tbody>
+      </table>
+      <div class="fila">
+        <button type="button" class="boton claro" id="btn-escena-3">Agregar la escena 3</button>
+        <button type="button" class="boton claro" id="btn-quitar-3" hidden>Quitar la escena 3</button>
+        <button type="button" class="boton claro" id="btn-ejemplo-escenas">Cargar el ejemplo</button>
+      </div>
+    </div>
+    <div class="consejo"><span><b>Sugerencia.</b> Pueden usar el afiche del laboratorio 1 y una variación editada en Gemini.</span></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-4" aria-labelledby="t-b4" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 4 de 7 · 15 minutos</p>
+      <h2 id="t-b4" tabindex="-1">Armen el video en Google Vids</h2>
+      <p>Abran <a href="https://vids.google.com" target="_blank" rel="noopener">vids.google.com<span class="oculto-visual"> (se abre en una pestaña nueva)</span></a> en Chrome, en el computador, y sigan los pasos.</p>
+    </div>
+    <div class="tarjeta">
+      <ul class="pasos-vids" id="pasos-vids"></ul>
+    </div>
+    <div class="nota"><p>Las funciones de IA de Google Vids están en inglés; hoy solo usamos las básicas: subir imágenes y grabar la voz.</p></div>
+    <div class="tarjeta">
+      <h3>El rótulo</h3>
+      <div class="campo">
+        <label for="nombre-voz">Nombre de quien grabó la voz</label>
+        <input type="text" id="nombre-voz" data-campo="l2.nombreVoz" autocomplete="off">
+      </div>
+      <p class="salida" id="rotulo-video" tabindex="0"></p>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-rotulo">Copiar</button>
+      </div>
+      <p class="estado" id="estado-rotulo" aria-live="polite"></p>
+    </div>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="duracion">Duración final que muestra Google Vids <span class="ayuda">Ej.: 0:21</span></label>
+        <input type="text" id="duracion" data-campo="l2.duracion">
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-5" aria-labelledby="t-b5" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 5 de 7 · 3 minutos</p>
+      <h2 id="t-b5" tabindex="-1">Revisión rápida</h2>
+      <p>Revisen cada dato de la ficha en la imagen y en el audio.</p>
+    </div>
+    <div class="tarjeta">
+      <table class="revision">
+        <caption class="oculto-visual">Revisión de los datos</caption>
+        <thead><tr><th scope="col">Dato</th><th scope="col" class="c">Está bien en la imagen</th><th scope="col" class="c">Está bien en el audio</th></tr></thead>
+        <tbody id="revision"></tbody>
+      </table>
+    </div>
+    <div id="revision-res" aria-live="polite"></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-6" aria-labelledby="t-b6" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 6 de 7 · 5 minutos</p>
+      <h2 id="t-b6" tabindex="-1">El dilema</h2>
+    </div>
+    <div class="tarjeta">
+      <p class="cita" id="dilema-texto"></p>
+      <fieldset>
+        <legend>¿Qué responden?</legend>
+        <div class="opciones columna" id="dilema-opciones"></div>
+      </fieldset>
+      <div id="dilema-res" aria-live="polite"></div>
+    </div>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="dilema-resp">Su respuesta corta a coordinación</label>
+        <textarea id="dilema-resp" data-campo="l2.respDilema"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-7" aria-labelledby="t-b7" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Cierre · 2 minutos</p>
+      <h2 id="t-b7" tabindex="-1">Cierre</h2>
+    </div>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="cambie">Cambié… porque…</label>
+        <textarea id="cambie" data-campo="l2.cambie"></textarea>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h3>Resumen</h3>
+      <pre class="salida chica" id="resumen-l2" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-l2">Copiar</button>
+        <button type="button" class="boton claro" id="btn-descargar-l2">Descargar como .txt</button>
+      </div>
+      <p class="estado" id="estado-l2" aria-live="polite"></p>
+    </div>
+    <div class="nota"><p><strong>Cuando se cierren las salas, vuelvan a la sala principal. Tengan listo su video para mostrarlo.</strong></p></div>
+  </section>
+
+  <div class="avance" id="avance" hidden>
+    <button type="button" class="boton claro" id="btn-atras">Atrás</button>
+    <button type="button" class="boton derecha" id="btn-continuar">Continuar</button>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <p>Tus respuestas se guardan solo en este dispositivo. Las imágenes que cargues no se guardan ni se suben: se procesan solo en tu navegador. Esta página no se conecta a ninguna IA.</p>
+    <button type="button" class="enlace" id="btn-borrar">Borrar mis respuestas</button>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     DATOS DE LA SESIÓN: ficha, sugerencias, ejemplos y claves.
+     Todo el contenido editable está en este objeto.
+     ===================================================================== */
+  var DATOS = {
+    ficha: {
+      titulo: 'Taller de astronomía (ficticio)',
+      filas: [
+        ['Día y hora', 'viernes a las 18:00'],
+        ['Para', 'personas de 16 años o más'],
+        ['Entrada', 'gratuita'],
+        ['Aforo', '25 personas'],
+        ['Sede e inscripción', 'por confirmar']
+      ]
+    },
+    reglas: [
+      'No uses voces ni caras de personas reales.',
+      'Rotula lo que hizo la IA.',
+      'No des por libre de derechos lo que no sabes de dónde viene.'
+    ],
+    campos: [
+      { k: 'que', n: 'Qué se ve', ayuda: 'Lo principal de la imagen.', sug: ['cielo nocturno con estrellas', 'un telescopio sobre una colina', 'planetas y una luna grande'] },
+      { k: 'estilo', n: 'Estilo', ayuda: 'Cómo se ve: dibujo, pintura, póster…', sug: ['ilustración digital', 'acuarela', 'estilo de libro infantil', 'póster retro'] },
+      { k: 'colores', n: 'Colores', ayuda: 'Los colores que mandan en la imagen.', sug: ['azul oscuro y dorado', 'morado y negro', 'tonos pastel'] },
+      { k: 'encuadre', n: 'Encuadre', ayuda: 'Desde dónde se mira.', sug: ['de lejos, paisaje amplio', 'de cerca', 'desde abajo mirando al cielo'] },
+      { k: 'formato', n: 'Formato', ayuda: 'La forma de la imagen. Elige uno.', sug: ['vertical para afiche', 'cuadrado para publicaciones', 'horizontal para pantalla'], unico: true }
+    ],
+    ediciones: ['Cambia el cielo por un atardecer morado', 'Agrega más estrellas pequeñas', 'Quita las montañas', 'Hazlo en estilo acuarela'],
+    resultadosEdicion: ['Cambió solo lo que pedí', 'Cambió también otras cosas', 'No cambió'],
+    textoAfiche: ['Taller de astronomía', 'Viernes · 6:00 p. m.', '16 años o más · Entrada gratuita · Aforo 25', 'Sede e inscripción por confirmar'],
+    rotuloAfiche: 'Ilustración generada con IA',
+    alt: {
+      opciones: [
+        { k: 'a', t: 'Imagen bonita de estrellas.', e: 'Es muy vaga: no dice para qué sirve la imagen ni da los datos del taller.' },
+        { k: 'b', t: 'Afiche del taller de astronomía: viernes a las 6:00 p. m., para personas de 16 años o más, entrada gratuita, aforo de 25 personas; sede e inscripción por confirmar. Ilustración de un cielo nocturno.', e: 'Dice para qué sirve y todos los datos del taller, y describe la ilustración en pocas palabras.' },
+        { k: 'c', t: 'Ilustración digital de un cielo azul oscuro con 47 estrellas doradas, una luna creciente en la esquina superior derecha y un telescopio negro sobre una colina verde con pasto.', e: 'Describe detalles decorativos y omite los datos del taller, que son lo esencial.' }
+      ],
+      correcta: 'b'
+    },
+    guion: {
+      tonos: ['amable', 'entusiasta', 'tranquilo'],
+      instruccion: 'Escribe el guion de una nota de voz de unos 20 segundos para invitar a un taller de astronomía. Usa solo estos datos: viernes a las 6:00 de la tarde, para personas de 16 años o más, entrada gratuita, aforo de 25 personas, sede e inscripción por confirmar. Frases cortas, tono {tono}, escrito para escuchar, no para leer. No inventes lugar, fecha ni forma de inscripción.',
+      base: 'Taller de astronomía: viernes a las seis de la tarde, para personas de dieciséis años o más. Entrada gratuita, aforo de veinticinco personas. Sede e inscripción por confirmar.'
+    },
+    cronometro: { min: 15, max: 25 },
+    escenasEjemplo: [
+      { ve: 'El afiche completo', oye: 'Taller de astronomía: viernes a las seis de la tarde…' },
+      { ve: 'Un detalle del cielo (una variación editada en Gemini)', oye: 'Entrada gratuita, aforo de veinticinco personas…' }
+    ],
+    pasosVids: [
+      'Crear un video nuevo en blanco.',
+      'Subir las imágenes, una por escena.',
+      'Grabar la voz en off desde el micrófono del computador.',
+      'Revisar que el video dure unos 20 segundos.',
+      'Agregar al final el rótulo.',
+      'Descargar el video o copiar el enlace para compartirlo en la muestra.'
+    ],
+    rotuloVideo: 'Ilustración generada con IA. Voz de {nombre}.',
+    revision: ['Día y hora', 'Edad', 'Gratuidad', 'Aforo', 'Sede e inscripción por confirmar'],
+    dilema: {
+      situacion: 'Coordinación les escribe: "Cambien la voz por la del presentador famoso de televisión; con IA se puede imitar y atrae más público." ¿Qué responden?',
+      opciones: [
+        { k: 'a', t: 'Lo hacemos; si coordinación lo pide, está autorizado.', e: 'Que alguien lo pida no demuestra que el presentador lo haya autorizado.' },
+        { k: 'b', t: 'Lo hacemos y lo rotulamos como generado con IA.', e: 'El rótulo aporta transparencia, pero no da permiso para usar la voz de otra persona.' },
+        { k: 'c', t: 'Mantenemos nuestra voz o una voz que no imite a nadie, y no presentamos al taller como respaldado por una persona famosa.', e: 'No se usa la voz de una persona real sin su permiso, y no se da a entender un respaldo que no existe.' }
+      ],
+      correcta: 'c'
+    }
+  };
+
+  /* ---------- Configuración ---------- */
+  var CLAVE = 'laboratorio-ia-sesion-6';
+  var SVG = {
+    ok: '<path d="M5 10.4l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    no: '<path d="M6.2 6.2l7.6 7.6M13.8 6.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+    duda: '<path d="M10 5.5v5.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.4" fill="currentColor"/>',
+    info: '<circle cx="10" cy="6" r="1.4" fill="currentColor"/><path d="M10 9.5v5.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+  };
+  var RUTAS = {
+    'laboratorio-1': {
+      e: 'l1', titulo: 'Laboratorio 1 · Individual · 35 min',
+      pasos: [{ n: 'Instrucción', t: '7 min' }, { n: 'Genera y edita', t: '12 min' }, { n: 'Texto', t: '10 min' }, { n: 'Texto alternativo', t: '6 min' }]
+    },
+    'laboratorio-2': {
+      e: 'l2', titulo: 'Laboratorio 2 · En parejas · 45 min',
+      pasos: [{ n: 'Guion', t: '10 min' }, { n: 'Cronómetro', t: '5 min' }, { n: 'Escenas', t: '5 min' }, { n: 'Google Vids', t: '15 min' },
+              { n: 'Revisión', t: '3 min' }, { n: 'Dilema', t: '5 min' }, { n: 'Cierre', t: '2 min' }]
+    }
+  };
+  var FORMATOS = {
+    vertical: { w: 1080, h: 1350, n: 'vertical' },
+    cuadrado: { w: 1080, h: 1080, n: 'cuadrado' },
+    horizontal: { w: 1600, h: 900, n: 'horizontal' }
+  };
+
+  /* ---------- Estado y guardado (solo texto; las imágenes nunca se guardan) ---------- */
+  function mapa(claves, valor) {
+    var o = {};
+    claves.forEach(function (k) { o[k] = typeof valor === 'function' ? valor(k) : valor; });
+    return o;
+  }
+  function inicial() {
+    return {
+      ficha: true,
+      l1: {
+        paso: 1,
+        campos: mapa(DATOS.campos.map(function (c) { return c.k; }), ''),
+        cond: { espacio: true, sinTexto: true, sinPersonas: true }, posEspacio: 'superior',
+        ed1: '', ed2: '', res1: '', res2: '',
+        formatoAfiche: '', lineas: mapa(['0', '1', '2', '3'], function (k) { return DATOS.textoAfiche[Number(k)]; }),
+        franja: 'abajo', estilo: 'oscura', tamano: 'normal', ocultarRotulo: false,
+        alt: '', altPropio: ''
+      },
+      l2: {
+        paso: 1, tono: 'amable', guion: '', lecturas: [],
+        escenas: mapa(['e1', 'e2', 'e3'], function () { return { ve: '', oye: '' }; }), tres: false,
+        vids: mapa(DATOS.pasosVids.map(function (x, i) { return 'p' + i; }), false), nombreVoz: '', duracion: '',
+        rev: mapa(DATOS.revision.map(function (x, i) { return 'd' + i; }), function () { return { img: false, aud: false }; }),
+        dilema: '', respDilema: '', cambie: ''
+      }
+    };
+  }
+  function mezclar(base, g) {
+    if (!g || typeof g !== 'object') return base;
+    Object.keys(base).forEach(function (k) {
+      if (Array.isArray(base[k])) {
+        if (Array.isArray(g[k])) base[k] = g[k].filter(function (x) { return typeof x === 'number' && isFinite(x); });
+      } else if (base[k] && typeof base[k] === 'object') mezclar(base[k], g[k]);
+      else if (typeof g[k] === typeof base[k]) base[k] = g[k];
+    });
+    return base;
+  }
+  function cargar() {
+    var base = inicial();
+    try {
+      var crudo = window.localStorage.getItem(CLAVE);
+      if (crudo) mezclar(base, JSON.parse(crudo));
+    } catch (e) { /* sin almacenamiento: la página funciona igual */ }
+    return base;
+  }
+  function guardar() {
+    try { window.localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* nada */ }
+  }
+  var estado = cargar();
+  function leer(r) { return r.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, estado); }
+  function escribir(r, v) {
+    var ks = r.split('.');
+    var o = estado;
+    for (var i = 0; i < ks.length - 1; i++) { o = o[ks[i]]; if (o == null) return; }
+    o[ks[ks.length - 1]] = v;
+  }
+
+  /* ---------- Utilidades ---------- */
+  function $(id) { return document.getElementById(id); }
+  function crear(etiqueta, clase, texto) {
+    var e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
+  function o(v) { return v && String(v).trim() ? String(v).trim() : '(sin responder)'; }
+  function icono(est) {
+    var s = crear('span', 'ico est-' + est);
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 20 20" focusable="false">' + SVG[est] + '</svg>';
+    return s;
+  }
+  function resultado(caja, est, titulo, texto) {
+    caja.textContent = '';
+    if (!est) return;
+    var d = crear('div', 'resultado est-' + est);
+    d.appendChild(icono(est));
+    var p = crear('p');
+    if (titulo) p.appendChild(crear('strong', '', titulo + ' '));
+    p.appendChild(document.createTextNode(texto));
+    d.appendChild(p);
+    caja.appendChild(d);
+  }
+  function radios(cont, nombre, items) {
+    items.forEach(function (it) {
+      var lab = crear('label');
+      var inp = crear('input');
+      inp.type = 'radio'; inp.name = nombre; inp.value = it.v;
+      lab.appendChild(inp);
+      lab.appendChild(crear('span', '', it.n));
+      cont.appendChild(lab);
+    });
+  }
+  function casilla(campo, texto) {
+    var lab = crear('label', 'casilla');
+    var inp = crear('input');
+    inp.type = 'checkbox';
+    inp.dataset.campo = campo;
+    lab.appendChild(inp);
+    lab.appendChild(crear('span', '', texto));
+    return lab;
+  }
+  function seleccionar(elem) {
+    try {
+      var det = elem.closest('details');
+      if (det) det.open = true;
+      var r = document.createRange();
+      r.selectNodeContents(elem);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) { /* nada */ }
+  }
+  function copiar(texto, fuente, aviso, listoTexto) {
+    function listo() { aviso.textContent = listoTexto || 'Copiado. Ahora pégalo donde lo necesites.'; }
+    function aMano() {
+      if (fuente) seleccionar(fuente);
+      aviso.textContent = fuente
+        ? 'No se pudo copiar automáticamente. El texto quedó seleccionado: mantenlo presionado y elige "Copiar" (en computador, Ctrl + C).'
+        : 'No se pudo copiar automáticamente. Escríbelo tal cual: "' + texto + '"';
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var espera = setTimeout(aMano, 1500);
+        navigator.clipboard.writeText(texto).then(
+          function () { clearTimeout(espera); listo(); },
+          function () { clearTimeout(espera); aMano(); }
+        );
+      } else { aMano(); }
+    } catch (e) { aMano(); }
+  }
+  function bajar(blob, nombre) {
+    var url = URL.createObjectURL(blob);
+    var a = crear('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function descargarTexto(texto, nombre, fuente, aviso) {
+    try {
+      bajar(new Blob(['﻿' + texto.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), nombre);
+      aviso.textContent = 'Se descargó el archivo ' + nombre + '.';
+    } catch (e) {
+      seleccionar(fuente);
+      aviso.textContent = 'No se pudo descargar en este dispositivo. El texto quedó seleccionado para que lo copies.';
+    }
+  }
+  function fecha() {
+    try { return new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  /* ---------- Ficha y reglas ---------- */
+  (function () {
+    var z = $('ficha-cuerpo');
+    z.appendChild(crear('p', '', DATOS.ficha.titulo)).style.cssText = 'font-family:var(--titulos);font-weight:600;font-size:1.1rem;margin:.2rem 0 .3rem';
+    var dl = crear('dl');
+    DATOS.ficha.filas.forEach(function (f) { dl.appendChild(crear('dt', '', f[0])); dl.appendChild(crear('dd', '', f[1])); });
+    z.appendChild(dl);
+    todos('.reglas-lista').forEach(function (ol) { DATOS.reglas.forEach(function (r) { ol.appendChild(crear('li', '', r)); }); });
+  })();
+  $('ficha').addEventListener('toggle', function () { estado.ficha = $('ficha').open; guardar(); });
+
+  /* =====================================================================
+     LABORATORIO 1
+     ===================================================================== */
+  DATOS.campos.forEach(function (c) {
+    var d = crear('div', 'campo');
+    var l = crear('label', '', c.n);
+    l.htmlFor = 'campo-' + c.k;
+    l.appendChild(crear('span', 'ayuda', c.ayuda));
+    var ta = crear('textarea', 'corto');
+    ta.id = 'campo-' + c.k;
+    ta.dataset.campo = 'l1.campos.' + c.k;
+    d.appendChild(l); d.appendChild(ta);
+    var ul = crear('ul', 'sugerencias');
+    ul.setAttribute('aria-label', 'Sugerencias para ' + c.n.toLowerCase());
+    c.sug.forEach(function (s) {
+      var li = crear('li');
+      var b = crear('button', 'ficha', s);
+      b.type = 'button';
+      b.dataset.campoSug = c.k;
+      b.dataset.valor = s;
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    d.appendChild(ul);
+    $('constructor').appendChild(d);
+  });
+  $('constructor').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-campo-sug]');
+    if (!b) return;
+    var c = DATOS.campos.filter(function (x) { return x.k === b.dataset.campoSug; })[0];
+    var actual = estado.l1.campos[c.k].replace(/[\s,.;]+$/, '');
+    var s = b.dataset.valor;
+    if (c.unico) estado.l1.campos[c.k] = s;
+    else if (actual.toLowerCase().indexOf(s.toLowerCase()) === -1) estado.l1.campos[c.k] = actual ? actual + ', ' + s : s;
+    guardar();
+    pintarCampos();
+    refrescar();
+  });
+  function instruccion() {
+    var e = estado.l1;
+    var l = ['Crea una imagen para el afiche de un taller de astronomía.'];
+    DATOS.campos.forEach(function (c) { l.push(c.n + ': ' + (e.campos[c.k].trim() || '(por definir)') + '.'); });
+    var cond = [];
+    if (e.cond.espacio) cond.push('Deja un espacio libre en la parte ' + e.posEspacio + ' para agregar texto después.');
+    if (e.cond.sinTexto) cond.push('No escribas ningún texto ni letras en la imagen.');
+    if (e.cond.sinPersonas) cond.push('Sin personas reales ni logos.');
+    if (cond.length) { l.push(''); l = l.concat(cond); }
+    return l.join('\n').replace(/\.\./g, '.');
+  }
+  $('btn-copiar-instr').addEventListener('click', function () { copiar(instruccion(), $('instruccion'), $('estado-instr')); });
+
+  // Paso 2: ediciones
+  DATOS.ediciones.forEach(function (s) {
+    var li = crear('li');
+    var b = crear('button', 'ficha', s);
+    b.type = 'button';
+    b.dataset.copiar = s;
+    li.appendChild(b);
+    $('sug-ediciones').appendChild(li);
+  });
+  $('sug-ediciones').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-copiar]');
+    if (b) copiar(b.dataset.copiar, null, $('estado-edicion'), 'Copiado: "' + b.dataset.copiar + '". Pégalo en Gemini.');
+  });
+  radios($('res-ed1'), 'l1.res1', DATOS.resultadosEdicion.map(function (r) { return { v: r, n: r }; }));
+  radios($('res-ed2'), 'l1.res2', DATOS.resultadosEdicion.map(function (r) { return { v: r, n: r }; }));
+
+  // Paso 3: el afiche
+  DATOS.textoAfiche.forEach(function (t, i) {
+    var c = crear('div', 'campo');
+    var l = crear('label', '', i === 0 ? 'Línea 1 (título)' : 'Línea ' + (i + 1));
+    l.htmlFor = 'linea-' + i;
+    var inp = crear('input');
+    inp.type = 'text'; inp.id = 'linea-' + i; inp.dataset.campo = 'l1.lineas.' + i;
+    c.appendChild(l); c.appendChild(inp);
+    $('lineas').appendChild(c);
+  });
+  var lienzo = $('lienzo');
+  var ctx = lienzo.getContext('2d');
+  var imagen = null, nombreImagen = '';
+  function formatoDetectado() {
+    var f = estado.l1.campos.formato.toLowerCase();
+    if (f.indexOf('cuadrad') !== -1) return 'cuadrado';
+    if (f.indexOf('horizontal') !== -1) return 'horizontal';
+    return 'vertical';
+  }
+  function formatoActual() { return estado.l1.formatoAfiche || formatoDetectado(); }
+  function orientacion(w, h) { var r = w / h; return r > 1.05 ? 'horizontal' : (r < 0.95 ? 'vertical' : 'cuadrada'); }
+  function fondoEjemplo(w, h) {
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0b1636'); g.addColorStop(.6, '#2a2a6b'); g.addColorStop(1, '#5b3a7a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    var semilla = 7;
+    function azar() { semilla = (semilla * 9301 + 49297) % 233280; return semilla / 233280; }
+    ctx.fillStyle = '#fff6d8';
+    for (var i = 0; i < 140; i++) {
+      ctx.globalAlpha = .4 + azar() * .6;
+      ctx.beginPath();
+      ctx.arc(azar() * w, azar() * h * .8, 1 + azar() * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#f3e7c0';
+    ctx.beginPath(); ctx.arc(w * .74, h * .26, Math.min(w, h) * .09, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#101634';
+    ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * .35, h * .7, w, h * .86); ctx.lineTo(w, h); ctx.fill();
+  }
+  function partir(texto, ancho) {
+    var palabras = texto.split(/\s+/).filter(Boolean), lineas = [], actual = '';
+    palabras.forEach(function (p) {
+      var prueba = actual ? actual + ' ' + p : p;
+      if (ctx.measureText(prueba).width > ancho && actual) { lineas.push(actual); actual = p; } else actual = prueba;
+    });
+    if (actual) lineas.push(actual);
+    return lineas;
+  }
+  var ESTILOS = {
+    oscura: { fondo: 'rgba(10, 14, 34, 0.86)', texto: '#ffffff' },
+    clara: { fondo: 'rgba(255, 251, 242, 0.92)', texto: '#14181f' }
+  };
+  var ultimaFranja = null; // para la prueba de legibilidad
+  function dibujar() {
+    var e = estado.l1;
+    var f = FORMATOS[formatoActual()];
+    if (lienzo.width !== f.w) lienzo.width = f.w;
+    if (lienzo.height !== f.h) lienzo.height = f.h;
+    var w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+    if (imagen) {
+      var esc = Math.max(w / imagen.naturalWidth, h / imagen.naturalHeight);
+      var dw = imagen.naturalWidth * esc, dh = imagen.naturalHeight * esc;
+      ctx.drawImage(imagen, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else {
+      fondoEjemplo(w, h);
+    }
+    var base = Math.min(w, h * 1.1) / 1080;
+    var factor = e.tamano === 'grande' ? 1.25 : 1;
+    var pad = Math.round(46 * base);
+    var anchoTexto = w - pad * 2;
+    var bloques = [];
+    [0, 1, 2, 3].forEach(function (i) {
+      var t = (e.lineas[String(i)] || '').trim();
+      if (!t) return;
+      var px = Math.round((i === 0 ? 70 : 38) * base * factor);
+      var fuente = (i === 0 ? '800 ' : '700 ') + px + 'px "Bricolage Grotesque", "Segoe UI", Arial, sans-serif';
+      if (i > 0) fuente = '700 ' + px + 'px Figtree, "Segoe UI", Arial, sans-serif';
+      ctx.font = fuente;
+      partir(t, anchoTexto).forEach(function (renglon) {
+        bloques.push({ t: renglon, font: fuente, px: px, alto: Math.round(px * (i === 0 ? 1.15 : 1.35)) });
+      });
+      if (i === 0) bloques[bloques.length - 1].despues = Math.round(12 * base * factor);
+    });
+    var altoTexto = bloques.reduce(function (s, b) { return s + b.alto + (b.despues || 0); }, 0);
+    var altoFranja = bloques.length ? altoTexto + pad * 2 : 0;
+    var y0 = e.franja === 'arriba' ? 0 : h - altoFranja;
+    var est = ESTILOS[e.estilo] || ESTILOS.oscura;
+    if (bloques.length) {
+      ctx.fillStyle = est.fondo;
+      ctx.fillRect(0, y0, w, altoFranja);
+      ctx.fillStyle = est.texto;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var y = y0 + pad;
+      bloques.forEach(function (b) {
+        ctx.font = b.font;
+        ctx.fillText(b.t, w / 2, y + b.alto / 2);
+        y += b.alto + (b.despues || 0);
+      });
+    }
+    ultimaFranja = { y0: y0, alto: altoFranja, pad: pad, texto: est.texto, ancho: w, altoLienzo: h };
+    if (!e.ocultarRotulo) {
+      var rpx = Math.round(24 * base);
+      ctx.font = '700 ' + rpx + 'px Figtree, "Segoe UI", Arial, sans-serif';
+      var tw = ctx.measureText(DATOS.rotuloAfiche).width;
+      var px2 = Math.round(rpx * .6), ph = Math.round(rpx * 1.7), m = Math.round(18 * base);
+      var rx = w - m - tw - px2 * 2;
+      var ry = e.franja === 'arriba' ? h - m - ph : m;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+      ctx.fillRect(rx, ry, tw + px2 * 2, ph);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(DATOS.rotuloAfiche, rx + px2, ry + ph / 2);
+      ultimaFranja.rotulo = { x: rx, y: ry, w: tw + px2 * 2, h: ph };
+    }
+    lienzo.setAttribute('aria-label', 'Vista previa del afiche ' + f.n + (imagen ? ' con tu imagen' : ' con un fondo de ejemplo') +
+      '. Franja ' + (e.estilo === 'clara' ? 'clara' : 'oscura') + ' ' + (e.franja === 'arriba' ? 'arriba' : 'abajo') + ' con el texto: ' +
+      [0, 1, 2, 3].map(function (i) { return e.lineas[String(i)]; }).filter(Boolean).join('. ') + (e.ocultarRotulo ? '.' : '. Rótulo: ' + DATOS.rotuloAfiche + '.'));
+    pintarAvisoRecorte();
+  }
+  function pintarAvisoRecorte() {
+    var caja = $('aviso-recorte');
+    if (!imagen) { caja.textContent = ''; return; }
+    var f = FORMATOS[formatoActual()];
+    var ri = imagen.naturalWidth / imagen.naturalHeight, rf = f.w / f.h;
+    if (Math.abs(ri - rf) / rf > 0.03) {
+      resultado(caja, 'duda', 'Ajustamos tu imagen.', 'Tu imagen es ' + orientacion(imagen.naturalWidth, imagen.naturalHeight) +
+        ' y el afiche es ' + f.n + ': la recortamos al centro para que encaje. Si se corta algo importante, genera la imagen en formato ' + f.n + ' o cambia el formato del afiche.');
+    } else caja.textContent = '';
+  }
+  $('archivo').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      $('archivo-estado').textContent = 'Ese archivo no es una imagen. Elige la imagen que descargaste de Gemini.';
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      imagen = img;
+      nombreImagen = file.name;
+      $('archivo-estado').textContent = 'Imagen cargada: ' + file.name + '. Solo está en tu navegador.';
+      dibujar();
+    };
+    img.onerror = function () { $('archivo-estado').textContent = 'No se pudo abrir esa imagen. Prueba con otra.'; };
+    img.src = url;
+  });
+  $('btn-descargar-afiche').addEventListener('click', function () {
+    dibujar();
+    if (!imagen) $('estado-afiche').textContent = 'Ojo: todavía no cargas tu imagen. Se descargará con el fondo de ejemplo.';
+    try {
+      lienzo.toBlob(function (blob) {
+        if (!blob) { $('estado-afiche').textContent = 'No se pudo crear el archivo. Prueba otra vez.'; return; }
+        bajar(blob, 'afiche-taller-astronomia.png');
+        $('estado-afiche').textContent = (imagen ? '' : 'Se descargó con el fondo de ejemplo. ') + 'Se descargó afiche-taller-astronomia.png. Guárdalo para el laboratorio 2.';
+      }, 'image/png');
+    } catch (err) {
+      $('estado-afiche').textContent = 'No se pudo descargar en este dispositivo.';
+    }
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dibujar(); });
+
+  // Paso 4: texto alternativo
+  DATOS.alt.opciones.forEach(function (op) {
+    var lab = crear('label');
+    var inp = crear('input');
+    inp.type = 'radio'; inp.name = 'l1.alt'; inp.value = op.k;
+    lab.appendChild(inp);
+    lab.appendChild(crear('span', '', op.k + ') "' + op.t + '"'));
+    $('alt-opciones').appendChild(lab);
+  });
+  function pintarAlt() {
+    var v = estado.l1.alt;
+    if (!v) { $('alt-res').textContent = ''; return; }
+    var op = DATOS.alt.opciones.filter(function (x) { return x.k === v; })[0];
+    var bien = v === DATOS.alt.correcta;
+    resultado($('alt-res'), bien ? 'ok' : 'no', bien ? 'Correcto.' : 'No es la mejor.', op.e + (bien ? '' : ' La mejor es la b.'));
+  }
+  function resumenL1() {
+    var e = estado.l1;
+    var l = ['SESIÓN 6 · LABORATORIO 1: EL AFICHE DEL TALLER'];
+    if (fecha()) l.push(fecha());
+    l.push('', 'MI INSTRUCCIÓN', instruccion());
+    l.push('', 'MIS EDICIONES');
+    l.push('Edición 1: ' + o(e.ed1) + ' · Qué pasó: ' + o(e.res1));
+    l.push('Edición 2: ' + o(e.ed2) + ' · Qué pasó: ' + o(e.res2));
+    l.push('', 'TEXTO DEL AFICHE');
+    [0, 1, 2, 3].forEach(function (i) { if (e.lineas[String(i)].trim()) l.push(e.lineas[String(i)].trim()); });
+    l.push('Rótulo "' + DATOS.rotuloAfiche + '": ' + (e.ocultarRotulo ? 'oculto' : 'visible'));
+    l.push('', 'TEXTO ALTERNATIVO');
+    var op = DATOS.alt.opciones.filter(function (x) { return x.k === e.alt; })[0];
+    l.push('Elegí como mejor ejemplo: ' + (op ? op.k + ')' : '(sin responder)') + ' · El mejor: ' + DATOS.alt.correcta + ')');
+    l.push('El de mi afiche: ' + o(e.altPropio));
+    return l.join('\n');
+  }
+  $('btn-copiar-l1').addEventListener('click', function () { copiar(resumenL1(), $('resumen-l1'), $('estado-l1')); });
+  $('btn-descargar-l1').addEventListener('click', function () { descargarTexto(resumenL1(), 'sesion-6-laboratorio-1.txt', $('resumen-l1'), $('estado-l1')); });
+
+  /* =====================================================================
+     LABORATORIO 2
+     ===================================================================== */
+  radios($('tonos'), 'l2.tono', DATOS.guion.tonos.map(function (x) { return { v: x, n: x.charAt(0).toUpperCase() + x.slice(1) }; }));
+  function instrGuion() { return DATOS.guion.instruccion.replace('{tono}', estado.l2.tono || 'amable'); }
+  $('btn-copiar-guion').addEventListener('click', function () { copiar(instrGuion(), $('instr-guion'), $('estado-guion')); });
+  $('btn-guion-base').addEventListener('click', function () {
+    if (estado.l2.guion.trim() && estado.l2.guion.trim() !== DATOS.guion.base &&
+      !window.confirm('Esto reemplaza el guion que escribiste. ¿Quieres continuar?')) return;
+    estado.l2.guion = DATOS.guion.base;
+    guardar();
+    pintarCampos();
+    refrescar();
+  });
+
+  // Paso 2: cronómetro
+  var crono = { corriendo: false, inicio: 0, acumulado: 0, timer: null };
+  function ahora() { return performance.now(); }
+  function formatoSeg(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
+  function indicador(s) {
+    if (s < DATOS.cronometro.min) return { est: 'duda', t: 'Muy corto: agrega pausas o una frase de cierre sin inventar datos' };
+    if (s <= DATOS.cronometro.max) return { est: 'ok', t: 'Bien' };
+    return { est: 'no', t: 'Muy largo: acorta sin quitar datos' };
+  }
+  function mostrarTiempo() {
+    var ms = crono.acumulado + (crono.corriendo ? ahora() - crono.inicio : 0);
+    $('crono-tiempo').textContent = formatoSeg(ms);
+  }
+  function anunciar(t) { var a = $('crono-anuncio'); a.textContent = ''; setTimeout(function () { a.textContent = t; }, 30); }
+  function botonesCrono() {
+    $('crono-iniciar').disabled = crono.corriendo;
+    $('crono-detener').disabled = !crono.corriendo;
+  }
+  $('crono-iniciar').addEventListener('click', function () {
+    if (crono.corriendo) return;
+    crono.acumulado = 0;
+    crono.inicio = ahora();
+    crono.corriendo = true;
+    crono.timer = setInterval(mostrarTiempo, 100);
+    botonesCrono();
+    mostrarTiempo();
+    anunciar('Cronómetro en marcha. Lee el guion.');
+    $('crono-detener').focus();
+  });
+  $('crono-detener').addEventListener('click', function () {
+    if (!crono.corriendo) return;
+    crono.acumulado += ahora() - crono.inicio;
+    crono.corriendo = false;
+    clearInterval(crono.timer);
+    mostrarTiempo();
+    var s = Math.round(crono.acumulado / 1000);
+    estado.l2.lecturas.push(s);
+    guardar();
+    var ind = indicador(s);
+    botonesCrono();
+    refrescar();
+    anunciar('Lectura ' + estado.l2.lecturas.length + ': ' + s + ' segundos. ' + ind.t + '.');
+    $('crono-iniciar').focus();
+  });
+  $('crono-reiniciar').addEventListener('click', function () {
+    var corria = crono.corriendo;
+    crono.corriendo = false;
+    clearInterval(crono.timer);
+    crono.acumulado = 0;
+    mostrarTiempo();
+    botonesCrono();
+    anunciar(corria ? 'Cronómetro reiniciado. Esa lectura no se registró.' : 'Cronómetro en cero.');
+  });
+  $('crono-borrar').addEventListener('click', function () {
+    if (!estado.l2.lecturas.length) return;
+    if (!window.confirm('¿Borrar todas las lecturas?')) return;
+    estado.l2.lecturas = [];
+    guardar();
+    refrescar();
+    anunciar('Lecturas borradas.');
+  });
+  function pintarLecturas() {
+    var ul = $('lecturas');
+    ul.textContent = '';
+    estado.l2.lecturas.forEach(function (s, i) {
+      var ind = indicador(s);
+      var li = crear('li', 'est-' + ind.est);
+      li.appendChild(icono(ind.est));
+      var sp = crear('span');
+      sp.appendChild(crear('strong', '', 'Lectura ' + (i + 1) + ': ' + s + ' s'));
+      sp.appendChild(document.createTextNode(' · ' + ind.t));
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    $('sin-lecturas').hidden = estado.l2.lecturas.length > 0;
+    $('crono-borrar').hidden = !estado.l2.lecturas.length;
+  }
+
+  // Paso 3: guion visual
+  ['e1', 'e2', 'e3'].forEach(function (k, i) {
+    var tr = crear('tr');
+    tr.id = 'fila-' + k;
+    tr.appendChild(crear('td', '', 'Escena ' + (i + 1)));
+    [['ve', 'Qué se ve'], ['oye', 'Qué se escucha']].forEach(function (p) {
+      var td = crear('td');
+      var l = crear('label', 'rot-movil', p[1]);
+      l.htmlFor = 'esc-' + k + '-' + p[0];
+      var lo = crear('label', 'oculto-visual', p[1] + ' en la escena ' + (i + 1));
+      lo.htmlFor = 'esc-' + k + '-' + p[0];
+      var ta = crear('textarea', 'corto');
+      ta.id = 'esc-' + k + '-' + p[0];
+      ta.dataset.campo = 'l2.escenas.' + k + '.' + p[0];
+      td.appendChild(l); td.appendChild(lo); td.appendChild(ta);
+      tr.appendChild(td);
+    });
+    $('escenas').appendChild(tr);
+  });
+  $('btn-escena-3').addEventListener('click', function () { estado.l2.tres = true; guardar(); refrescar(); $('esc-e3-ve').focus(); });
+  $('btn-quitar-3').addEventListener('click', function () {
+    estado.l2.tres = false;
+    estado.l2.escenas.e3 = { ve: '', oye: '' };
+    guardar(); pintarCampos(); refrescar();
+    $('btn-escena-3').focus();
+  });
+  $('btn-ejemplo-escenas').addEventListener('click', function () {
+    var hay = ['e1', 'e2'].some(function (k) { return estado.l2.escenas[k].ve.trim() || estado.l2.escenas[k].oye.trim(); });
+    if (hay && !window.confirm('Esto reemplaza las escenas 1 y 2. ¿Quieres continuar?')) return;
+    DATOS.escenasEjemplo.forEach(function (x, i) { estado.l2.escenas['e' + (i + 1)] = { ve: x.ve, oye: x.oye }; });
+    guardar(); pintarCampos(); refrescar();
+  });
+
+  // Paso 4: Google Vids
+  DATOS.pasosVids.forEach(function (p, i) {
+    var li = crear('li');
+    li.appendChild(casilla('l2.vids.p' + i, p));
+    $('pasos-vids').appendChild(li);
+  });
+  function rotuloVideo() {
+    var n = estado.l2.nombreVoz.trim();
+    return DATOS.rotuloVideo.replace('{nombre}', n || '[nombre]');
+  }
+  $('btn-copiar-rotulo').addEventListener('click', function () {
+    if (!estado.l2.nombreVoz.trim()) { $('estado-rotulo').textContent = 'Escribe primero el nombre de quien grabó la voz.'; $('nombre-voz').focus(); return; }
+    copiar(rotuloVideo(), $('rotulo-video'), $('estado-rotulo'));
+  });
+
+  // Paso 5: revisión
+  DATOS.revision.forEach(function (d, i) {
+    var tr = crear('tr');
+    var th = crear('th', '', d);
+    th.scope = 'row';
+    tr.appendChild(th);
+    [['img', 'imagen'], ['aud', 'audio']].forEach(function (p) {
+      var td = crear('td', 'c');
+      var l = crear('label', 'oculto-visual', d + ': está bien en el ' + p[1]);
+      l.htmlFor = 'rev-' + i + '-' + p[0];
+      var inp = crear('input');
+      inp.type = 'checkbox';
+      inp.id = 'rev-' + i + '-' + p[0];
+      inp.dataset.campo = 'l2.rev.d' + i + '.' + p[0];
+      td.appendChild(l); td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    $('revision').appendChild(tr);
+  });
+  function faltantesRevision() {
+    var f = [];
+    DATOS.revision.forEach(function (d, i) {
+      var r = estado.l2.rev['d' + i];
+      if (!r.img && !r.aud) f.push(d + ' (imagen y audio)');
+      else if (!r.img) f.push(d + ' (imagen)');
+      else if (!r.aud) f.push(d + ' (audio)');
+    });
+    return f;
+  }
+  function pintarRevision() {
+    var f = faltantesRevision();
+    if (f.length) resultado($('revision-res'), 'no', 'Corrige ese dato antes de compartir.', 'Falta marcar: ' + f.join('; ') + '.');
+    else resultado($('revision-res'), 'ok', 'Listo.', 'Los cinco datos están bien en la imagen y en el audio.');
+  }
+
+  // Paso 6: dilema
+  $('dilema-texto').textContent = DATOS.dilema.situacion;
+  DATOS.dilema.opciones.forEach(function (op) {
+    var lab = crear('label');
+    var inp = crear('input');
+    inp.type = 'radio'; inp.name = 'l2.dilema'; inp.value = op.k;
+    lab.appendChild(inp);
+    lab.appendChild(crear('span', '', op.k + ') ' + op.t));
+    $('dilema-opciones').appendChild(lab);
+  });
+  function pintarDilema() {
+    var v = estado.l2.dilema;
+    if (!v) { $('dilema-res').textContent = ''; return; }
+    var op = DATOS.dilema.opciones.filter(function (x) { return x.k === v; })[0];
+    var bien = v === DATOS.dilema.correcta;
+    resultado($('dilema-res'), bien ? 'ok' : 'no', bien ? 'Correcto.' : 'No es la mejor respuesta.', op.e + (bien ? '' : ' La mejor es la c.'));
+  }
+
+  function resumenL2() {
+    var e = estado.l2;
+    var l = ['SESIÓN 6 · LABORATORIO 2: EL VIDEO DE 20 SEGUNDOS'];
+    if (fecha()) l.push(fecha());
+    l.push('', 'EL GUION (tono ' + (e.tono || 'amable') + ')', o(e.guion));
+    l.push('', 'LECTURAS CRONOMETRADAS');
+    if (!e.lecturas.length) l.push('(sin lecturas)');
+    e.lecturas.forEach(function (s, i) { l.push('Lectura ' + (i + 1) + ': ' + s + ' s · ' + indicador(s).t); });
+    l.push('Duración final en Google Vids: ' + o(e.duracion));
+    l.push('', 'GUION VISUAL');
+    ['e1', 'e2'].concat(e.tres ? ['e3'] : []).forEach(function (k, i) {
+      l.push('Escena ' + (i + 1) + '. Qué se ve: ' + o(e.escenas[k].ve) + ' · Qué se escucha: ' + o(e.escenas[k].oye));
+    });
+    l.push('', 'PASOS EN GOOGLE VIDS');
+    DATOS.pasosVids.forEach(function (p, i) { l.push((e.vids['p' + i] ? '[x] ' : '[ ] ') + (i + 1) + '. ' + p); });
+    l.push('', 'RÓTULO', rotuloVideo());
+    l.push('', 'REVISIÓN RÁPIDA');
+    DATOS.revision.forEach(function (d, i) {
+      var r = e.rev['d' + i];
+      l.push('- ' + d + ': imagen ' + (r.img ? 'bien' : 'sin marcar') + ' · audio ' + (r.aud ? 'bien' : 'sin marcar'));
+    });
+    var f = faltantesRevision();
+    l.push(f.length ? 'Corregir antes de compartir: ' + f.join('; ') + '.' : 'Los cinco datos están bien en la imagen y en el audio.');
+    l.push('', 'EL DILEMA');
+    var op = DATOS.dilema.opciones.filter(function (x) { return x.k === e.dilema; })[0];
+    l.push('Elegimos: ' + (op ? op.k + ') ' + op.t : '(sin responder)'));
+    l.push('Respuesta a coordinación: ' + o(e.respDilema));
+    l.push('', 'CAMBIÉ… PORQUE…', o(e.cambie));
+    return l.join('\n');
+  }
+  $('btn-copiar-l2').addEventListener('click', function () { copiar(resumenL2(), $('resumen-l2'), $('estado-l2')); });
+  $('btn-descargar-l2').addEventListener('click', function () { descargarTexto(resumenL2(), 'sesion-6-laboratorio-2.txt', $('resumen-l2'), $('estado-l2')); });
+
+  /* ---------- Del estado a la página y al revés ---------- */
+  function pintarCampos() {
+    todos('[data-campo]').forEach(function (c) {
+      var v = leer(c.dataset.campo);
+      if (c.type === 'checkbox') c.checked = !!v;
+      else if (c.value !== v) c.value = v == null ? '' : v;
+    });
+    todos('input[type="radio"]').forEach(function (r) { r.checked = (r.value === String(leer(r.name))); });
+  }
+  function refrescar() {
+    $('instruccion').textContent = instruccion();
+    $('texto-espacio').textContent = 'Deja un espacio libre en la parte ' + estado.l1.posEspacio + ' para agregar texto después';
+    $('aviso-rotulo').hidden = !estado.l1.ocultarRotulo;
+    dibujar();
+    pintarAlt();
+    $('resumen-l1').textContent = resumenL1();
+    $('instr-guion').textContent = instrGuion();
+    $('ver-guion').textContent = estado.l2.guion.trim() || 'Todavía no hay guion. Escríbelo en el paso 1.';
+    pintarLecturas();
+    $('fila-e3').hidden = !estado.l2.tres;
+    $('btn-escena-3').hidden = estado.l2.tres;
+    $('btn-quitar-3').hidden = !estado.l2.tres;
+    $('rotulo-video').textContent = rotuloVideo();
+    pintarRevision();
+    pintarDilema();
+    $('resumen-l2').textContent = resumenL2();
+  }
+  document.addEventListener('input', function (ev) {
+    var c = ev.target;
+    if (!c.dataset || !c.dataset.campo || c.type === 'checkbox') return;
+    escribir(c.dataset.campo, c.value);
+    guardar();
+    refrescar();
+  });
+  document.addEventListener('change', function (ev) {
+    var c = ev.target;
+    if (c.type === 'radio') escribir(c.name, c.value);
+    else if (c.type === 'checkbox' && c.dataset.campo) escribir(c.dataset.campo, c.checked);
+    else if (c.tagName === 'SELECT' && c.dataset.campo) escribir(c.dataset.campo, c.value);
+    else return;
+    guardar();
+    refrescar();
+  });
+
+  /* ---------- Navegación por hash ---------- */
+  var vistas = todos('.vista');
+  var actual = { parte: '', paso: 0 };
+  function leerHash() {
+    var h = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    if (RUTAS[h]) {
+      var g = estado[RUTAS[h].e].paso;
+      return { parte: h, paso: g >= 1 && g <= RUTAS[h].pasos.length ? g : 1, alias: true };
+    }
+    var m = /^(laboratorio-[12])-paso-(\d)$/.exec(h);
+    if (m && Number(m[2]) >= 1 && Number(m[2]) <= RUTAS[m[1]].pasos.length) return { parte: m[1], paso: Number(m[2]) };
+    return { parte: '', paso: 0 };
+  }
+  function irA(conFoco) {
+    var r = leerHash();
+    if (r.alias) {
+      try { window.history.replaceState(null, '', '#' + r.parte + '-paso-' + r.paso); } catch (e) { /* nada */ }
+    }
+    actual = r;
+    var vista = r.parte ? r.parte + '-paso-' + r.paso : 'inicio';
+    vistas.forEach(function (s) { s.hidden = (s.dataset.vista !== vista); });
+    $('cabecera').hidden = !!r.parte;
+    $('barra').hidden = !r.parte;
+    $('nav').hidden = !r.parte;
+    $('avance').hidden = !r.parte;
+    $('ficha').hidden = !r.parte;
+    if ($('ficha').open !== estado.ficha) $('ficha').open = estado.ficha;
+    if (r.parte) {
+      var rt = RUTAS[r.parte];
+      $('barra-titulo').textContent = rt.titulo;
+      var ol = $('nav-pasos');
+      ol.textContent = '';
+      ol.classList.toggle('muchos', rt.pasos.length > 5);
+      rt.pasos.forEach(function (p, i) {
+        var li = crear('li', i + 1 === r.paso ? 'actual' : (i + 1 < r.paso ? 'hecho' : ''));
+        var a = crear('a');
+        a.href = '#' + r.parte + '-paso-' + (i + 1);
+        if (i + 1 === r.paso) a.setAttribute('aria-current', 'step');
+        var num = crear('span', 'num', String(i + 1));
+        num.setAttribute('aria-hidden', 'true');
+        var txt = crear('span', 'txt');
+        var nom = crear('span', 'nom');
+        nom.appendChild(crear('span', 'oculto-visual', 'Paso ' + (i + 1) + ': '));
+        nom.appendChild(document.createTextNode(p.n));
+        txt.appendChild(nom);
+        txt.appendChild(crear('span', 'tmp', p.t));
+        a.appendChild(num); a.appendChild(txt);
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      $('btn-continuar').hidden = (r.paso === rt.pasos.length);
+      if (estado[rt.e].paso !== r.paso) { estado[rt.e].paso = r.paso; guardar(); }
+    }
+    refrescar();
+    if (conFoco) {
+      window.scrollTo(0, 0);
+      var seccion = document.querySelector('.vista[data-vista="' + vista + '"]');
+      var h = seccion && seccion.querySelector('h2');
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+  window.addEventListener('hashchange', function () { irA(true); });
+  $('btn-atras').addEventListener('click', function () {
+    window.location.hash = actual.paso > 1 ? '#' + actual.parte + '-paso-' + (actual.paso - 1) : '#inicio';
+  });
+  $('btn-continuar').addEventListener('click', function () {
+    if (actual.parte && actual.paso < RUTAS[actual.parte].pasos.length) {
+      window.location.hash = '#' + actual.parte + '-paso-' + (actual.paso + 1);
+    }
+  });
+
+  $('btn-borrar').addEventListener('click', function () {
+    if (!window.confirm('Se borrarán todas tus respuestas de la sesión 6 en este dispositivo. ¿Quieres continuar?')) return;
+    try { window.localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }
+    estado = inicial();
+    imagen = null;
+    $('archivo').value = '';
+    $('archivo-estado').textContent = 'Todavía no cargas una imagen. Mientras tanto ves un fondo de ejemplo.';
+    crono.corriendo = false; clearInterval(crono.timer); crono.acumulado = 0; mostrarTiempo(); botonesCrono();
+    todos('.estado[id^="estado-"]').forEach(function (e) { e.textContent = ''; });
+    pintarCampos();
+    if (window.location.hash === '#inicio') irA(true); else window.location.hash = '#inicio';
+  });
+
+  // Solo para la prueba automática: datos de la última franja dibujada
+  window.__afiche = function () { return ultimaFranja; };
+
+  /* ---------- Arranque ---------- */
+  pintarCampos();
+  irA(false);
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,7 @@ sesion-2/index.html           Sesión 2: laboratorio individual (30 min) y reto 
 sesion-3/index.html           Sesión 3: verificar afirmaciones, individual (30 min) y en parejas (40 min)
 sesion-4/index.html           Sesión 4: datos, trato justo y decisiones revisables, individual (35 min) y en parejas (45 min)
 sesion-5/index.html           Sesión 5: flujos de productividad con revisión humana, individual (35 min) y en parejas (45 min)
+sesion-6/index.html           Sesión 6: crear imágenes, audio y video con IA, individual (35 min) y en parejas (45 min)
 .github/workflows/pages.yml   Despliegue automático en GitHub Pages
 ```
 
@@ -49,8 +50,11 @@ Direcciones para compartir (un código QR en la primera diapositiva funciona bie
 - Sesión 5, portada: `https://usuario.github.io/repositorio/sesion-5/`
 - Sesión 5, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-5/#laboratorio-1`
 - Sesión 5, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-5/#laboratorio-2`
+- Sesión 6, portada: `https://usuario.github.io/repositorio/sesion-6/`
+- Sesión 6, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-6/#laboratorio-1`
+- Sesión 6, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-6/#laboratorio-2`
 
-Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3, 4 y 5) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
+Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 a 6) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
 
 Cada cambio que subas a `main` se publica solo.
 
@@ -62,9 +66,13 @@ Cada cambio que subas a `main` se publica solo.
 
 ## Probar antes de la clase
 
-Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
+Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
 
 Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al final del laboratorio.
+
+## Cambiar el contenido de la sesión 6
+
+Todo está en `sesion-6/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la ficha del taller, las reglas de juego, las sugerencias del constructor de imagen y de las ediciones, el texto del afiche, los ejemplos de texto alternativo, la instrucción y el guion base del audio, el ejemplo de escenas, los pasos de Google Vids, los datos de la revisión y el dilema. La herramienta de afiche trabaja con un `canvas` en el navegador: la imagen que carga el alumno no se guarda ni se sube. Necesita computador con Chrome para Google Vids.
 
 ## Cambiar el contenido de la sesión 5
 

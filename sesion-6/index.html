@@ -356,12 +356,26 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 .revision td.c { text-align: center; width: 7.5rem; }
 .revision th.c { text-align: center; }
 .revision input { width: 1.5rem; height: 1.5rem; accent-color: var(--primario); cursor: pointer; }
-.pasos-vids { list-style: none; padding: 0 !important; counter-reset: vids; }
-.pasos-vids li { margin: 0; }
 .fila-prueba { border-top: 1px solid var(--linea); padding-top: .8rem; }
 .fila-prueba fieldset { margin-bottom: .8rem; }
 .fila-prueba .campo { margin: .5rem 0 0; }
-.pasos-vids .casilla span::before { counter-increment: vids; content: counter(vids) ". "; }
+.guia-vids { list-style: none; margin: 0; padding: 0; }
+.guia-vids > li { margin: 0; }
+.subpaso h3 { display: flex; gap: .6rem; align-items: center; }
+.subpaso .num {
+  flex: none; display: inline-grid; place-items: center; min-width: 2.4rem; height: 2.4rem; padding: 0 .3rem; border-radius: 999px;
+  background: var(--marcador); color: var(--marcador-tinta); font-weight: 800; font-size: 1rem;
+}
+.subpaso.hecha { border-color: var(--conf); }
+.subpaso.hecha .num { background: var(--conf); color: var(--conf-tinta); }
+.subpaso ol { margin-bottom: .8rem; }
+.subpaso .extra { border-top: 1px dashed var(--linea); padding-top: .8rem; margin-bottom: .8rem; }
+.subpaso .casilla { margin-bottom: 0; }
+.falla > summary { font-family: var(--titulos); font-weight: 600; font-size: 1.12rem; cursor: pointer; min-height: 2.4rem; display: list-item; }
+.falla dl { margin: .8rem 0 0; }
+.falla dt { font-weight: 700; margin-top: .7rem; }
+.falla dt:first-child { margin-top: 0; }
+.falla dd { margin: .2rem 0 0; }
 
 /* Pie */
 .avance { display: flex; justify-content: space-between; gap: .6rem; margin: 1.4rem 0 1rem; }
@@ -717,7 +731,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 
   <section class="vista" data-vista="laboratorio-2-paso-3" aria-labelledby="t-b3" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 2 · Paso 3 de 7 · 5 minutos</p>
+      <p class="meta">Laboratorio 2 · Paso 3 de 7 · 4 minutos</p>
       <h2 id="t-b3" tabindex="-1">El guion visual</h2>
       <p>Decidan qué se ve mientras se escucha cada parte. Dos o tres escenas son suficientes.</p>
     </div>
@@ -738,32 +752,20 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 
   <section class="vista" data-vista="laboratorio-2-paso-4" aria-labelledby="t-b4" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 2 · Paso 4 de 7 · 15 minutos</p>
+      <p class="meta">Laboratorio 2 · Paso 4 de 7 · 16 minutos</p>
       <h2 id="t-b4" tabindex="-1">Armen el video en Google Vids</h2>
-      <p>Abran <a href="https://vids.google.com" target="_blank" rel="noopener">vids.google.com<span class="oculto-visual"> (se abre en una pestaña nueva)</span></a> en Chrome, en el computador, y sigan los pasos.</p>
+      <p>Sigan la guía en orden y marquen cada parte cuando la terminen.</p>
     </div>
     <div class="tarjeta">
-      <ul class="pasos-vids" id="pasos-vids"></ul>
+      <h3>Antes de empezar</h3>
+      <div id="vids-antes"></div>
     </div>
-    <div class="nota"><p>Las funciones de IA de Google Vids están en inglés; hoy solo usamos las básicas: subir imágenes y grabar la voz.</p></div>
-    <div class="tarjeta">
-      <h3>El rótulo</h3>
-      <div class="campo">
-        <label for="nombre-voz">Nombre de quien grabó la voz</label>
-        <input type="text" id="nombre-voz" data-campo="l2.nombreVoz" autocomplete="off">
-      </div>
-      <p class="salida" id="rotulo-video" tabindex="0"></p>
-      <div class="fila">
-        <button type="button" class="boton" id="btn-copiar-rotulo">Copiar</button>
-      </div>
-      <p class="estado" id="estado-rotulo" aria-live="polite"></p>
-    </div>
-    <div class="tarjeta">
-      <div class="campo">
-        <label for="duracion">Duración final que muestra Google Vids <span class="ayuda">Ej.: 0:21</span></label>
-        <input type="text" id="duracion" data-campo="l2.duracion">
-      </div>
-    </div>
+    <div class="nota"><p>Los nombres de los botones pueden aparecer en español o en inglés según el idioma de tu cuenta. Aquí van los dos.</p></div>
+    <ol class="guia-vids" id="guia-vids" aria-label="Guía paso a paso en Google Vids"></ol>
+    <details class="tarjeta falla">
+      <summary>Si algo falla</summary>
+      <dl id="vids-fallas"></dl>
+    </details>
   </section>
 
   <section class="vista" data-vista="laboratorio-2-paso-5" aria-labelledby="t-b5" hidden>
@@ -913,13 +915,59 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
       { ve: 'El afiche completo', oye: 'Taller de astronomía: viernes a las seis de la tarde…' },
       { ve: 'Un detalle del cielo (una variación editada en Gemini)', oye: 'Entrada gratuita, aforo de veinticinco personas…' }
     ],
-    pasosVids: [
-      'Crear un video nuevo en blanco.',
-      'Subir las imágenes, una por escena.',
-      'Grabar la voz en off desde el micrófono del computador.',
-      'Revisar que el video dure unos 20 segundos.',
-      'Agregar al final el rótulo.',
-      'Descargar el video o copiar el enlace para compartirlo en la muestra.'
+    vidsAntes: [
+      'Tengo descargadas las imágenes de mis escenas (el afiche del laboratorio 1 y, si la usamos, la variación).',
+      'Tengo el guion dividido por escenas (el del paso 3).',
+      'Estoy en un computador con Chrome y con mi cuenta de Google abierta.',
+      'Mi micrófono funciona.'
+    ],
+    // Guía de Google Vids. En cada instrucción, {vids.new} se convierte en un enlace a https://vids.new.
+    // "extra" agrega una herramienta a la tarjeta: escenas (copiar textos), duracion, rotulo o enlace.
+    guiaVids: [
+      { n: '4.1', t: 'Crea el video', pasos: [
+        'Abre {vids.new} en una pestaña nueva.',
+        'Elige el formato que coincida con tu afiche: Vertical (Portrait) si es vertical, Horizontal (Landscape) si es horizontal o Cuadrado (Square).',
+        'Elige "Video en blanco" (Blank Vid).'
+      ], consejo: 'Ponle un nombre al video, por ejemplo "Taller de astronomía - [sus nombres]".' },
+      { n: '4.2', t: 'Escena 1: sube el afiche', pasos: [
+        'En la línea de tiempo (abajo), haz clic en la escena 1.',
+        'En la barra de menú, haz clic en Insertar (Insert) y luego en Subir (Upload). Elige tu afiche.',
+        'Arrastra las esquinas de la imagen para que ocupe todo el lienzo.'
+      ] },
+      { n: '4.3', t: 'Escena 2: agrega la segunda imagen', pasos: [
+        'Al final de la línea de tiempo, haz clic en Agregar (+) para crear una escena nueva.',
+        'Con la escena 2 seleccionada, repite Insertar (Insert) > Subir (Upload) con tu segunda imagen.',
+        'Si hay escena 3, repite este paso.'
+      ] },
+      { n: '4.4', t: 'Graba la voz de cada escena', pasos: [
+        'En la línea de tiempo, haz clic en la escena 1.',
+        'En el panel de la derecha, haz clic en Grabar (Record).',
+        'Opcional: pega en el cuadro de guion el texto de la escena 1 (usa el botón "Copiar texto de la escena 1", que toma la columna "Qué se escucha" del paso 3).',
+        'En las opciones de grabación, elige Voz en off (Voiceover).',
+        'Haz clic en Iniciar grabación (Start recording), lee el texto con calma y detén la grabación.',
+        'Repite con la escena 2 (y la 3, si existe).'
+      ], consejo: 'Si te equivocas, borra la grabación y vuelve a grabar; no hace falta que salga perfecta a la primera.', extra: 'escenas' },
+      { n: '4.5', t: 'Ajusta los tiempos', pasos: [
+        'Haz clic en Reproducir y mira el video completo.',
+        'Si una imagen desaparece antes de que termine la voz (o se queda mucho después), haz clic en Mostrar tiempos (Show timing), encima de la línea de tiempo. Apunta al borde de la pista de la imagen y, cuando aparezca la manija azul, arrástrala hasta que coincida con la voz.'
+      ], extra: 'duracion' },
+      { n: '4.6', t: 'Agrega el rótulo', pasos: [
+        'En la última escena, haz clic en Insertar (Insert) y luego en Cuadro de texto (Text box).',
+        'Pega el rótulo que armas aquí abajo: "Ilustración generada con IA. Voz de [nombre]."',
+        'Ubícalo en una esquina, con letra pequeña pero legible.'
+      ], extra: 'rotulo' },
+      { n: '4.7', t: 'Guarda y comparte', pasos: [
+        'Google Vids guarda los cambios solo.',
+        'Para la muestra: haz clic en Compartir (Share) y copia el enlace, o descarga el video desde el menú Archivo (File) como MP4.',
+        'Pega el enlace en el campo "Enlace de nuestro video" para tenerlo a mano en la muestra.'
+      ], extra: 'enlace' }
+    ],
+    vidsFallas: [
+      ['"No encuentro el botón Grabar"', 'Busca el ícono de micrófono o cámara en el panel derecho. Si no aparece, graba una nota de voz en el celular, pásala al computador por correo o Drive y súbela con Insertar (Insert) > Subir (Upload).'],
+      ['"El navegador no deja usar el micrófono"', 'Haz clic en el candado junto a la dirección de la página y permite el micrófono.'],
+      ['"Mi imagen se ve cortada"', 'Revisa que el formato del video coincida con el de la imagen o ajusta su tamaño arrastrando las esquinas.'],
+      ['"No tengo computador"', 'Tu compañero arma el video; tú le envías el guion y la imagen por el chat de la sala.'],
+      ['"Se acabó el tiempo"', 'Está bien entregar dos escenas en lugar de tres.']
     ],
     rotuloVideo: 'Ilustración generada con IA. Voz de {nombre}.',
     revision: ['Día y hora', 'Edad', 'Gratuidad', 'Aforo', 'Sede e inscripción por confirmar'],
@@ -950,7 +998,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     },
     'laboratorio-2': {
       e: 'l2', titulo: 'Laboratorio 2 · En parejas · 45 min',
-      pasos: [{ n: 'Guion', t: '10 min' }, { n: 'Cronómetro', t: '5 min' }, { n: 'Escenas', t: '5 min' }, { n: 'Google Vids', t: '15 min' },
+      pasos: [{ n: 'Guion', t: '10 min' }, { n: 'Cronómetro', t: '5 min' }, { n: 'Escenas', t: '4 min' }, { n: 'Google Vids', t: '16 min' },
               { n: 'Revisión', t: '3 min' }, { n: 'Dilema', t: '5 min' }, { n: 'Cierre', t: '2 min' }]
     }
   };
@@ -982,7 +1030,9 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
       l2: {
         paso: 1, tono: 'amable', guion: '', lecturas: [],
         escenas: mapa(['e1', 'e2', 'e3'], function () { return { ve: '', oye: '' }; }), tres: false,
-        vids: mapa(DATOS.pasosVids.map(function (x, i) { return 'p' + i; }), false), nombreVoz: '', duracion: '',
+        antes: mapa(DATOS.vidsAntes.map(function (x, i) { return 'a' + i; }), false),
+        guia: mapa(DATOS.guiaVids.map(function (x, i) { return 'g' + i; }), false),
+        nombreVoz: '', duracion: '', enlace: '',
         rev: mapa(DATOS.revision.map(function (x, i) { return 'd' + i; }), function () { return { img: false, aud: false }; }),
         dilema: '', respDilema: '', cambie: ''
       }
@@ -1583,11 +1633,124 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
   });
 
   // Paso 4: Google Vids
-  DATOS.pasosVids.forEach(function (p, i) {
-    var li = crear('li');
-    li.appendChild(casilla('l2.vids.p' + i, p));
-    $('pasos-vids').appendChild(li);
+  DATOS.vidsAntes.forEach(function (t, i) { $('vids-antes').appendChild(casilla('l2.antes.a' + i, t)); });
+  function campoTexto(id, campo, etiqueta, ayuda) {
+    var d = crear('div', 'campo');
+    var l = crear('label', '', etiqueta + ' ');
+    l.htmlFor = id;
+    if (ayuda) l.appendChild(crear('span', 'ayuda', ayuda));
+    var inp = crear('input');
+    inp.type = 'text'; inp.id = id; inp.dataset.campo = campo; inp.autocomplete = 'off';
+    d.appendChild(l); d.appendChild(inp);
+    return d;
+  }
+  var EXTRAS = {
+    escenas: function (z) {
+      var f = crear('div', 'fila');
+      [1, 2, 3].forEach(function (n) {
+        var b = crear('button', 'boton claro chico', 'Copiar texto de la escena ' + n);
+        b.type = 'button'; b.id = 'btn-copiar-esc-' + n; b.dataset.escena = 'e' + n;
+        f.appendChild(b);
+      });
+      z.appendChild(f);
+      z.appendChild(crear('p', 'estado', '')).id = 'estado-esc';
+      $('estado-esc').setAttribute('aria-live', 'polite');
+      f.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-escena]');
+        if (!b) return;
+        var n = b.dataset.escena.slice(1);
+        var t = estado.l2.escenas[b.dataset.escena].oye.trim();
+        if (!t) { $('estado-esc').textContent = 'La escena ' + n + ' no tiene texto en "Qué se escucha". Escríbelo en el paso 3.'; return; }
+        copiar(t, null, $('estado-esc'), 'Copiado el texto de la escena ' + n + '. Pégalo en el cuadro de guion de Google Vids.');
+      });
+    },
+    duracion: function (z) {
+      z.appendChild(campoTexto('duracion', 'l2.duracion', 'Duración total que muestra Google Vids', 'En segundos. Por ejemplo: 21'));
+      $('duracion').inputMode = 'numeric';
+      z.appendChild(crear('div')).id = 'duracion-res';
+      $('duracion-res').setAttribute('aria-live', 'polite');
+    },
+    rotulo: function (z) {
+      z.appendChild(campoTexto('nombre-voz', 'l2.nombreVoz', 'Nombre de quien grabó la voz'));
+      var sal = crear('p', 'salida'); sal.id = 'rotulo-video'; sal.tabIndex = 0;
+      z.appendChild(sal);
+      var f = crear('div', 'fila');
+      var b = crear('button', 'boton', 'Copiar'); b.type = 'button'; b.id = 'btn-copiar-rotulo';
+      f.appendChild(b); z.appendChild(f);
+      var est = crear('p', 'estado'); est.id = 'estado-rotulo'; est.setAttribute('aria-live', 'polite');
+      z.appendChild(est);
+    },
+    enlace: function (z) {
+      z.appendChild(campoTexto('enlace-video', 'l2.enlace', 'Enlace de nuestro video', 'Pégalo aquí después de copiarlo en Compartir (Share).'));
+      $('enlace-video').inputMode = 'url';
+    }
+  };
+  DATOS.guiaVids.forEach(function (g, i) {
+    var li = crear('li', 'tarjeta subpaso');
+    li.id = 'subpaso-' + i;
+    $('guia-vids').appendChild(li);
+    var h = crear('h3');
+    h.appendChild(crear('span', 'num', g.n));
+    h.appendChild(crear('span', '', g.t));
+    li.appendChild(h);
+    var ol = crear('ol');
+    g.pasos.forEach(function (t) {
+      var it = crear('li');
+      var partes = t.split('{vids.new}');
+      it.appendChild(document.createTextNode(partes[0]));
+      if (partes.length > 1) {
+        var a = crear('a', '', 'vids.new');
+        a.href = 'https://vids.new'; a.target = '_blank'; a.rel = 'noopener';
+        a.appendChild(crear('span', 'oculto-visual', ' (se abre en una pestaña nueva)'));
+        it.appendChild(a);
+        it.appendChild(document.createTextNode(partes[1]));
+      }
+      ol.appendChild(it);
+    });
+    li.appendChild(ol);
+    if (g.consejo) {
+      var c = crear('p', 'consejo');
+      var sp = crear('span');
+      sp.appendChild(crear('b', '', 'Consejo.'));
+      sp.appendChild(document.createTextNode(' ' + g.consejo));
+      c.appendChild(sp);
+      li.appendChild(c);
+    }
+    if (g.extra) { var z = crear('div', 'extra'); li.appendChild(z); EXTRAS[g.extra](z); }
+    li.appendChild(casilla('l2.guia.g' + i, 'Listo: terminé el paso ' + g.n));
   });
+  DATOS.vidsFallas.forEach(function (f) {
+    $('vids-fallas').appendChild(crear('dt', '', f[0]));
+    $('vids-fallas').appendChild(crear('dd', '', f[1]));
+  });
+  // Acepta "21", "21 s", "21,5" o "0:21"
+  function segundosVideo(v) {
+    v = String(v || '').trim();
+    if (!v) return null;
+    var m = /^(\d+):([0-5]\d)$/.exec(v);
+    if (m) return Number(m[1]) * 60 + Number(m[2]);
+    m = /^(\d+(?:[.,]\d+)?)\s*(s|seg|segundos)?\.?$/i.exec(v);
+    if (m) return Math.round(parseFloat(m[1].replace(',', '.')));
+    return NaN;
+  }
+  function textoDuracion() {
+    var s = segundosVideo(estado.l2.duracion);
+    if (s === null) return '(sin responder)';
+    if (isNaN(s)) return estado.l2.duracion.trim();
+    return s + ' s · ' + indicador(s).t;
+  }
+  function pintarDuracion() {
+    var s = segundosVideo(estado.l2.duracion);
+    if (s === null) { resultado($('duracion-res'), '', '', ''); return; }
+    if (isNaN(s)) { resultado($('duracion-res'), 'duda', '', 'Escribe solo el número de segundos, por ejemplo 21.'); return; }
+    var ind = indicador(s);
+    resultado($('duracion-res'), ind.est, s + ' s:', ind.t + '.');
+  }
+  function pintarGuia() {
+    DATOS.guiaVids.forEach(function (g, i) { $('subpaso-' + i).classList.toggle('hecha', !!estado.l2.guia['g' + i]); });
+    $('btn-copiar-esc-3').hidden = !estado.l2.tres;
+    pintarDuracion();
+  }
   function rotuloVideo() {
     var n = estado.l2.nombreVoz.trim();
     return DATOS.rotuloVideo.replace('{nombre}', n || '[nombre]');
@@ -1658,13 +1821,17 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     l.push('', 'LECTURAS CRONOMETRADAS');
     if (!e.lecturas.length) l.push('(sin lecturas)');
     e.lecturas.forEach(function (s, i) { l.push('Lectura ' + (i + 1) + ': ' + s + ' s · ' + indicador(s).t); });
-    l.push('Duración final en Google Vids: ' + o(e.duracion));
     l.push('', 'GUION VISUAL');
     ['e1', 'e2'].concat(e.tres ? ['e3'] : []).forEach(function (k, i) {
       l.push('Escena ' + (i + 1) + '. Qué se ve: ' + o(e.escenas[k].ve) + ' · Qué se escucha: ' + o(e.escenas[k].oye));
     });
-    l.push('', 'PASOS EN GOOGLE VIDS');
-    DATOS.pasosVids.forEach(function (p, i) { l.push((e.vids['p' + i] ? '[x] ' : '[ ] ') + (i + 1) + '. ' + p); });
+    l.push('', 'EL VIDEO EN GOOGLE VIDS');
+    l.push('Duración total: ' + textoDuracion());
+    l.push('Enlace del video: ' + o(e.enlace));
+    l.push('Antes de empezar:');
+    DATOS.vidsAntes.forEach(function (t, i) { l.push((e.antes['a' + i] ? '[x] ' : '[ ] ') + t); });
+    l.push('Guía:');
+    DATOS.guiaVids.forEach(function (g, i) { l.push((e.guia['g' + i] ? '[x] ' : '[ ] ') + g.n + ' ' + g.t); });
     l.push('', 'RÓTULO', rotuloVideo());
     l.push('', 'REVISIÓN RÁPIDA');
     DATOS.revision.forEach(function (d, i) {
@@ -1708,6 +1875,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     $('btn-escena-3').hidden = estado.l2.tres;
     $('btn-quitar-3').hidden = !estado.l2.tres;
     $('rotulo-video').textContent = rotuloVideo();
+    pintarGuia();
     pintarRevision();
     pintarDilema();
     $('resumen-l2').textContent = resumenL2();

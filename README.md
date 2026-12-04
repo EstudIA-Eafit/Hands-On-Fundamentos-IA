@@ -72,7 +72,7 @@ Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al
 
 ## Cambiar el contenido de la sesión 6
 
-Todo está en `sesion-6/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la ficha del taller, las reglas de juego, las sugerencias del constructor de imagen y de las ediciones, la instrucción y la lista de revisión de la prueba del paso 3 (`prueba`), el texto del afiche, los ejemplos de texto alternativo, la instrucción y el guion base del audio, el ejemplo de escenas, los pasos de Google Vids, los datos de la revisión y el dilema. La herramienta de afiche trabaja con un `canvas` en el navegador: la imagen que carga el alumno no se guarda ni se sube. Necesita computador con Chrome para Google Vids.
+Todo está en `sesion-6/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la ficha del taller, las reglas de juego, las sugerencias del constructor de imagen y de las ediciones, la instrucción y la lista de revisión de la prueba del paso 3 (`prueba`), el texto del afiche, los ejemplos de texto alternativo, la instrucción y el guion base del audio, el ejemplo de escenas, la lista "Antes de empezar", la guía de Google Vids (`guiaVids`) y los problemas frecuentes (`vidsFallas`), los datos de la revisión y el dilema. La herramienta de afiche trabaja con un `canvas` en el navegador: la imagen que carga el alumno no se guarda ni se sube. Necesita computador con Chrome para Google Vids.
 
 ## Cambiar el contenido de la sesión 5
 

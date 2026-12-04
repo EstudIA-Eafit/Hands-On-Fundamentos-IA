@@ -66,13 +66,13 @@ Cada cambio que subas a `main` se publica solo.
 
 ## Probar antes de la clase
 
-Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
+Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
 
 Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al final del laboratorio.
 
 ## Cambiar el contenido de la sesión 6
 
-Todo está en `sesion-6/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la ficha del taller, las reglas de juego, las sugerencias del constructor de imagen y de las ediciones, el texto del afiche, los ejemplos de texto alternativo, la instrucción y el guion base del audio, el ejemplo de escenas, los pasos de Google Vids, los datos de la revisión y el dilema. La herramienta de afiche trabaja con un `canvas` en el navegador: la imagen que carga el alumno no se guarda ni se sube. Necesita computador con Chrome para Google Vids.
+Todo está en `sesion-6/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la ficha del taller, las reglas de juego, las sugerencias del constructor de imagen y de las ediciones, la instrucción y la lista de revisión de la prueba del paso 3 (`prueba`), el texto del afiche, los ejemplos de texto alternativo, la instrucción y el guion base del audio, el ejemplo de escenas, los pasos de Google Vids, los datos de la revisión y el dilema. La herramienta de afiche trabaja con un `canvas` en el navegador: la imagen que carga el alumno no se guarda ni se sube. Necesita computador con Chrome para Google Vids.
 
 ## Cambiar el contenido de la sesión 5
 

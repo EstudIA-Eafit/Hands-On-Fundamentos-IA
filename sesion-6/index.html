@@ -358,6 +358,9 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 .revision input { width: 1.5rem; height: 1.5rem; accent-color: var(--primario); cursor: pointer; }
 .pasos-vids { list-style: none; padding: 0 !important; counter-reset: vids; }
 .pasos-vids li { margin: 0; }
+.fila-prueba { border-top: 1px solid var(--linea); padding-top: .8rem; }
+.fila-prueba fieldset { margin-bottom: .8rem; }
+.fila-prueba .campo { margin: .5rem 0 0; }
 .pasos-vids .casilla span::before { counter-increment: vids; content: counter(vids) ". "; }
 
 /* Pie */
@@ -424,8 +427,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
       <li class="lab">
         <span class="rotulo">Laboratorio 1 · Individual</span>
         <h3><a href="#laboratorio-1">El afiche del taller</a></h3>
-        <p>Crea una imagen con Gemini, edítala y súmale el texto del taller.</p>
-        <p class="datos">4 pasos · 35 minutos</p>
+        <p>Crea una imagen con Gemini, edítala, prueba si la IA escribe bien el texto y súmale el texto tú.</p>
+        <p class="datos">5 pasos · 35 minutos</p>
         <span class="abrir" aria-hidden="true">Abrir el laboratorio 1</span>
       </li>
       <li class="lab">
@@ -446,7 +449,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 
   <section class="vista" data-vista="laboratorio-1-paso-1" aria-labelledby="t-a1" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 1 · Paso 1 de 4 · 7 minutos</p>
+      <p class="meta">Laboratorio 1 · Paso 1 de 5 · 7 minutos</p>
       <h2 id="t-a1" tabindex="-1">Arma tu instrucción</h2>
       <p>Describe la imagen del afiche. Escribe con tus palabras o toca las sugerencias para sumarlas.</p>
     </div>
@@ -478,7 +481,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
 
   <section class="vista" data-vista="laboratorio-1-paso-2" aria-labelledby="t-a2" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 1 · Paso 2 de 4 · 12 minutos</p>
+      <p class="meta">Laboratorio 1 · Paso 2 de 5 · 10 minutos</p>
       <h2 id="t-a2" tabindex="-1">Genera y edita</h2>
       <p>Primero la imagen; después, dos ediciones cortas, una a la vez.</p>
     </div>
@@ -490,6 +493,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
         <li>Mira el resultado con calma. ¿Se parece a lo que pediste?</li>
       </ol>
     </div>
+    <div class="nota"><p><strong>Descarga la imagen editada sin texto antes de hacer la prueba del paso 3;</strong> es la que usarás para el afiche final.</p></div>
     <div class="tarjeta">
       <h3>2. Edítala dos veces</h3>
       <p>En la misma conversación, pide un cambio corto. Toca una sugerencia para copiarla, o escribe la tuya.</p>
@@ -514,17 +518,42 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     </div>
     <p class="consejo"><span><b>Consejo.</b> Si la edición cambió todo, pide una sola cosa y sé más específico.</span></p>
     <div class="tarjeta">
-      <h3>3. Descarga tu imagen</h3>
-      <p>Abre la imagen que más te guste en Gemini y usa el botón de descargar (una flecha hacia abajo). En el computador queda en la carpeta Descargas. La vas a usar en el paso 3.</p>
+      <h3>3. Descarga tu imagen sin texto</h3>
+      <p>Abre la imagen editada que más te guste en Gemini y usa el botón de descargar (una flecha hacia abajo). En el computador queda en la carpeta Descargas. Hazlo antes de la prueba del paso 3: esta imagen sin texto es la que vas a usar en el paso 4.</p>
     </div>
   </section>
 
-  <section class="vista" data-vista="laboratorio-1-paso-3" aria-labelledby="t-a3" hidden>
+  <section class="vista" data-vista="laboratorio-1-paso-3" aria-labelledby="t-ap" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 1 · Paso 3 de 4 · 10 minutos</p>
+      <p class="meta">Laboratorio 1 · Paso 3 de 5 · 6 minutos</p>
+      <h2 id="t-ap" tabindex="-1">Prueba: ¿la IA escribe bien?</h2>
+      <p>Vamos a pedirle a la IA que ponga el texto en tu imagen y revisar si se equivoca.</p>
+    </div>
+    <div class="nota"><p><strong>Este paso gasta una imagen de tu límite diario.</strong> Si ya no tienes intentos, mira el resultado de un compañero en el chat y completa la revisión con su imagen.</p></div>
+    <div class="tarjeta">
+      <h3>1. Pídele el texto a la IA</h3>
+      <p>Úsala en la misma conversación de Gemini donde está tu imagen editada.</p>
+      <pre class="salida" id="instr-prueba" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-prueba">Copiar</button>
+      </div>
+      <p class="estado" id="estado-prueba" aria-live="polite"></p>
+    </div>
+    <div class="tarjeta">
+      <h3>2. Revisa letra por letra</h3>
+      <p class="ayuda">Compara cada dato de la imagen con la ficha del taller. Una letra cambiada, una tilde que falta o un número distinto cuentan como error.</p>
+      <div id="prueba-filas"></div>
+      <div id="prueba-res" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-4" aria-labelledby="t-a3" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 4 de 5 · 7 minutos</p>
       <h2 id="t-a3" tabindex="-1">Agrega el texto</h2>
       <p>Carga tu imagen y arma el afiche. La imagen no sale de tu navegador.</p>
     </div>
+    <div class="nota"><p><strong>Carga la imagen editada sin texto</strong> (la que descargaste en el paso 2), no la de la prueba.</p></div>
     <div class="afiche">
       <div>
         <div class="cargar">
@@ -580,13 +609,13 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
         <p class="estado" id="estado-afiche" aria-live="polite"></p>
       </div>
     </div>
-    <p class="cierre">El texto quedó bien escrito porque lo agregaste tú, no la IA.</p>
+    <p class="cierre">Compara este afiche con el de la prueba: aquí el texto queda exacto porque lo agregaste tú.</p>
     <div class="nota"><p><strong>Guarda tu afiche:</strong> lo vas a usar en el laboratorio 2.</p></div>
   </section>
 
-  <section class="vista" data-vista="laboratorio-1-paso-4" aria-labelledby="t-a4" hidden>
+  <section class="vista" data-vista="laboratorio-1-paso-5" aria-labelledby="t-a4" hidden>
     <div class="paso-cab">
-      <p class="meta">Laboratorio 1 · Paso 4 de 4 · 6 minutos</p>
+      <p class="meta">Laboratorio 1 · Paso 5 de 5 · 5 minutos</p>
       <h2 id="t-a4" tabindex="-1">Texto alternativo y cierre</h2>
       <p>El texto alternativo describe la imagen para quien no la puede ver: dice lo esencial y para qué sirve.</p>
     </div>
@@ -845,6 +874,27 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     resultadosEdicion: ['Cambió solo lo que pedí', 'Cambió también otras cosas', 'No cambió'],
     textoAfiche: ['Taller de astronomía', 'Viernes · 6:00 p. m.', '16 años o más · Entrada gratuita · Aforo 25', 'Sede e inscripción por confirmar'],
     rotuloAfiche: 'Ilustración generada con IA',
+    prueba: {
+      instruccion: [
+        'Agrega a esta imagen el siguiente texto, exactamente como está escrito, en la parte {posicion}, con letras grandes y legibles:',
+        'Taller de astronomía',
+        'Viernes · 6:00 p. m.',
+        '16 años o más · Entrada gratuita · Aforo 25',
+        'Sede e inscripción por confirmar',
+        'Y en una esquina, en letra pequeña: Ilustración generada con IA'
+      ].join('\n'),
+      filas: [
+        '"Taller de astronomía"',
+        'Día: viernes',
+        'Hora: 6:00 p. m.',
+        'Edad: 16 años o más',
+        'Entrada gratuita',
+        'Aforo: 25',
+        '"Sede e inscripción por confirmar"',
+        'Rótulo "Ilustración generada con IA"'
+      ],
+      agregado: '¿Agregó algún dato que no estaba (fecha, lugar, teléfono, enlace)?'
+    },
     alt: {
       opciones: [
         { k: 'a', t: 'Imagen bonita de estrellas.', e: 'Es muy vaga: no dice para qué sirve la imagen ni da los datos del taller.' },
@@ -895,7 +945,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
   var RUTAS = {
     'laboratorio-1': {
       e: 'l1', titulo: 'Laboratorio 1 · Individual · 35 min',
-      pasos: [{ n: 'Instrucción', t: '7 min' }, { n: 'Genera y edita', t: '12 min' }, { n: 'Texto', t: '10 min' }, { n: 'Texto alternativo', t: '6 min' }]
+      pasos: [{ n: 'Instrucción', t: '7 min' }, { n: 'Genera y edita', t: '10 min' }, { n: 'Prueba', t: '6 min' }, { n: 'Texto', t: '7 min' },
+              { n: 'Texto alternativo', t: '5 min' }]
     },
     'laboratorio-2': {
       e: 'l2', titulo: 'Laboratorio 2 · En parejas · 45 min',
@@ -923,6 +974,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
         campos: mapa(DATOS.campos.map(function (c) { return c.k; }), ''),
         cond: { espacio: true, sinTexto: true, sinPersonas: true }, posEspacio: 'superior',
         ed1: '', ed2: '', res1: '', res2: '',
+        prueba: mapa(['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'], function () { return { v: '', nota: '' }; }),
         formatoAfiche: '', lineas: mapa(['0', '1', '2', '3'], function (k) { return DATOS.textoAfiche[Number(k)]; }),
         franja: 'abajo', estilo: 'oscura', tamano: 'normal', ocultarRotulo: false,
         alt: '', altPropio: ''
@@ -1142,7 +1194,58 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
   radios($('res-ed1'), 'l1.res1', DATOS.resultadosEdicion.map(function (r) { return { v: r, n: r }; }));
   radios($('res-ed2'), 'l1.res2', DATOS.resultadosEdicion.map(function (r) { return { v: r, n: r }; }));
 
-  // Paso 3: el afiche
+  // Paso 3: prueba, ¿la IA escribe bien?
+  function instrPrueba() { return DATOS.prueba.instruccion.replace('{posicion}', estado.l1.posEspacio); }
+  $('btn-copiar-prueba').addEventListener('click', function () { copiar(instrPrueba(), $('instr-prueba'), $('estado-prueba')); });
+  function filasPrueba() {
+    return DATOS.prueba.filas.map(function (t) { return { t: t, si: 'Correcto', no: 'Con error', nota: '¿Qué salió mal?' }; })
+      .concat([{ t: DATOS.prueba.agregado, si: 'No', no: 'Sí', nota: '¿Qué agregó?' }]);
+  }
+  filasPrueba().forEach(function (f, i) {
+    var caja = crear('div', 'fila-prueba');
+    var fs = crear('fieldset');
+    fs.appendChild(crear('legend', '', (i + 1) + '. ' + f.t));
+    var op = crear('div', 'opciones');
+    radios(op, 'l1.prueba.r' + i + '.v', [{ v: 'ok', n: f.si }, { v: 'error', n: f.no }]);
+    fs.appendChild(op);
+    var d = crear('div', 'campo');
+    var l = crear('label', '', f.nota + ' ');
+    l.htmlFor = 'prueba-nota-' + i;
+    var opc = crear('span', 'ayuda', '(opcional)');
+    opc.style.display = 'inline';
+    l.appendChild(opc);
+    var inp = crear('input');
+    inp.type = 'text'; inp.id = 'prueba-nota-' + i; inp.dataset.campo = 'l1.prueba.r' + i + '.nota';
+    d.appendChild(l); d.appendChild(inp);
+    fs.appendChild(d);
+    caja.appendChild(fs);
+    $('prueba-filas').appendChild(caja);
+  });
+  function cuentaPrueba() {
+    var c = { errores: 0, faltan: 0 };
+    filasPrueba().forEach(function (f, i) {
+      var v = estado.l1.prueba['r' + i].v;
+      if (v === 'error') c.errores++;
+      else if (v !== 'ok') c.faltan++;
+    });
+    return c;
+  }
+  function textoPrueba() {
+    var c = cuentaPrueba();
+    if (c.errores) return 'La IA cometió ' + c.errores + (c.errores === 1 ? ' error' : ' errores') + '. Por eso, en el siguiente paso vas a poner el texto tú.';
+    if (c.faltan) return '';
+    return 'Esta vez la IA acertó. Aun así, un intento correcto no garantiza el siguiente: revisa siempre el texto antes de compartir.';
+  }
+  function pintarPrueba() {
+    var c = cuentaPrueba();
+    var t = textoPrueba();
+    if (c.errores) resultado($('prueba-res'), 'no', '', t);
+    else if (t) resultado($('prueba-res'), 'ok', '', t);
+    else if (c.faltan < 9) resultado($('prueba-res'), 'duda', '', 'Te ' + (c.faltan === 1 ? 'falta 1 fila' : 'faltan ' + c.faltan + ' filas') + ' por revisar.');
+    else resultado($('prueba-res'), '', '', '');
+  }
+
+  // Paso 4: el afiche
   DATOS.textoAfiche.forEach(function (t, i) {
     var c = crear('div', 'campo');
     var l = crear('label', '', i === 0 ? 'Línea 1 (título)' : 'Línea ' + (i + 1));
@@ -1309,7 +1412,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dibujar(); });
 
-  // Paso 4: texto alternativo
+  // Paso 5: texto alternativo
   DATOS.alt.opciones.forEach(function (op) {
     var lab = crear('label');
     var inp = crear('input');
@@ -1333,6 +1436,14 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
     l.push('', 'MIS EDICIONES');
     l.push('Edición 1: ' + o(e.ed1) + ' · Qué pasó: ' + o(e.res1));
     l.push('Edición 2: ' + o(e.ed2) + ' · Qué pasó: ' + o(e.res2));
+    l.push('', 'PRUEBA: ¿LA IA ESCRIBE BIEN?');
+    filasPrueba().forEach(function (f, i) {
+      var r = e.prueba['r' + i];
+      var v = r.v === 'ok' ? f.si : r.v === 'error' ? f.no : '(sin responder)';
+      l.push((i + 1) + '. ' + f.t + ' → ' + v + (r.nota.trim() ? ' · ' + f.nota + ' ' + r.nota.trim() : ''));
+    });
+    var cp = cuentaPrueba();
+    l.push(textoPrueba() || (cp.faltan === 9 ? 'Prueba sin hacer.' : 'Prueba incompleta: faltan ' + cp.faltan + ' filas.'));
     l.push('', 'TEXTO DEL AFICHE');
     [0, 1, 2, 3].forEach(function (i) { if (e.lineas[String(i)].trim()) l.push(e.lineas[String(i)].trim()); });
     l.push('Rótulo "' + DATOS.rotuloAfiche + '": ' + (e.ocultarRotulo ? 'oculto' : 'visible'));
@@ -1584,6 +1695,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
   function refrescar() {
     $('instruccion').textContent = instruccion();
     $('texto-espacio').textContent = 'Deja un espacio libre en la parte ' + estado.l1.posEspacio + ' para agregar texto después';
+    $('instr-prueba').textContent = instrPrueba();
+    pintarPrueba();
     $('aviso-rotulo').hidden = !estado.l1.ocultarRotulo;
     dibujar();
     pintarAlt();

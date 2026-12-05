@@ -14,6 +14,7 @@ sesion-3/index.html           Sesión 3: verificar afirmaciones, individual (30 
 sesion-4/index.html           Sesión 4: datos, trato justo y decisiones revisables, individual (35 min) y en parejas (45 min)
 sesion-5/index.html           Sesión 5: flujos de productividad con revisión humana, individual (35 min) y en parejas (45 min)
 sesion-6/index.html           Sesión 6: crear imágenes, audio y video con IA, individual (35 min) y en parejas (45 min)
+sesion-7/index.html           Sesión 7: crear un asistente con fuente controlada, individual (35 min) y en parejas (45 min)
 .github/workflows/pages.yml   Despliegue automático en GitHub Pages
 ```
 
@@ -53,8 +54,11 @@ Direcciones para compartir (un código QR en la primera diapositiva funciona bie
 - Sesión 6, portada: `https://usuario.github.io/repositorio/sesion-6/`
 - Sesión 6, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-6/#laboratorio-1`
 - Sesión 6, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-6/#laboratorio-2`
+- Sesión 7, portada: `https://usuario.github.io/repositorio/sesion-7/`
+- Sesión 7, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-7/#laboratorio-1`
+- Sesión 7, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-7/#laboratorio-2`
 
-Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 a 6) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
+Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 a 7) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
 
 Cada cambio que subas a `main` se publica solo.
 
@@ -66,9 +70,13 @@ Cada cambio que subas a `main` se publica solo.
 
 ## Probar antes de la clase
 
-Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
+Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 7: `sesion-7/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`.
 
 Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al final del laboratorio.
+
+## Cambiar el contenido de la sesión 7
+
+Todo está en `sesion-7/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la guía para crear el Proyecto en ChatGPT (`guia`), el caso de La Espiga con su información oficial, su ficha, sugerencias y consultas (`l1`), y los tres negocios del laboratorio 2 (`l2.casos`) con su información oficial v1 y v2, las cinco pruebas con su respuesta esperada, la falla preparada, la pregunta en conflicto y la no afectada. Las respuestas esperadas solo se muestran después de pegar una respuesta. Las fallas preparadas aparecen rotuladas como "Respuesta simulada para el ejercicio". Todos los negocios y las personas son ficticios.
 
 ## Cambiar el contenido de la sesión 6
 

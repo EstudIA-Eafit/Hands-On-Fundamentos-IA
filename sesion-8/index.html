@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Práctica de la sesión 8 de Fundamentos de IA: mi primera solución de IA para un negocio.">
+<title>Sesión 8 · Fundamentos de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #faf6ee;
+  --superficie: #ffffff;
+  --hundido: #f1ebdf;
+  --tinta: #1c2430;
+  --suave: #4f5a6b;
+  --linea: #d5ccba;
+  --primario: #0f5e5a;
+  --primario-tinta: #ffffff;
+  --primario-suave: #dcefec;
+  --marcador: #ffe14d;
+  --marcador-tinta: #1c1a05;
+  --aviso-fondo: #fff4c7;
+  --sombra: 0 1px 2px rgba(28, 36, 48, .06), 0 6px 20px rgba(28, 36, 48, .06);
+  --conf: #1b6e3c;   --conf-fondo: #d9f2e0;   --conf-tinta: #ffffff;
+  --contra: #ad3118; --contra-fondo: #fbded6; --contra-tinta: #ffffff;
+  --duda: #8a5300;   --duda-fondo: #fdecc8;   --duda-tinta: #ffffff;
+  --nada: #5b6575;   --nada-fondo: #e4e7ee;   --nada-tinta: #ffffff;
+  --titulos: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --texto: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12171d;
+    --superficie: #1b222b;
+    --hundido: #151b22;
+    --tinta: #eef1f5;
+    --suave: #aab4c3;
+    --linea: #364150;
+    --primario: #74d9cf;
+    --primario-tinta: #082422;
+    --primario-suave: #17393a;
+    --marcador: #f5d63a;
+    --marcador-tinta: #1c1a05;
+    --aviso-fondo: #3a3211;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+    --conf: #7fdc9f;   --conf-fondo: #173d27;   --conf-tinta: #0b1f12;
+    --contra: #ff9d85; --contra-fondo: #4a2018; --contra-tinta: #2a0d07;
+    --duda: #f2c062;   --duda-fondo: #3d2e10;   --duda-tinta: #261a03;
+    --nada: #aab4c3;   --nada-fondo: #2b3340;   --nada-tinta: #12171d;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font-family: var(--texto); font-size: 1rem; line-height: 1.55;
+}
+h1, h2, h3 { font-family: var(--titulos); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0 0 .8rem; }
+a { color: var(--primario); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--primario); outline-offset: 3px; border-radius: 6px; }
+h2:focus, h3:focus { outline: none; }
+.oculto-visual {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.ancho { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+
+/* Encabezados */
+.cabecera { padding: 1.1rem 0 .4rem; }
+.volver { margin: 0 0 .7rem; font-size: .95rem; }
+.volver a { display: inline-block; padding: .3rem 0; font-weight: 700; text-decoration: none; }
+.volver a:hover { text-decoration: underline; }
+.sobretitulo {
+  font-size: .82rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--suave); font-weight: 700; margin: 0 0 .3rem;
+}
+.cabecera h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 800; letter-spacing: -.01em; }
+.barra { padding: .7rem 0 .5rem; }
+.barra .ancho { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; }
+.barra a { font-weight: 700; text-decoration: none; padding: .3rem 0; }
+.barra a:hover { text-decoration: underline; }
+.barra span { color: var(--suave); font-weight: 700; font-size: .93rem; }
+
+/* Navegación de pasos */
+.pasos {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--fondo); border-bottom: 1px solid var(--linea); padding: .5rem 0;
+}
+.pasos ol { list-style: none; margin: 0; padding: 0; display: flex; gap: .4rem; }
+.pasos li { flex: 0 0 auto; min-width: 0; }
+.pasos li.actual { flex: 1 1 auto; }
+.pasos a {
+  display: flex; align-items: center; gap: .5rem;
+  min-height: 3rem; padding: .35rem .6rem .35rem .4rem;
+  border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--superficie); color: var(--tinta); text-decoration: none;
+}
+.pasos .num {
+  flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700;
+  background: var(--hundido); color: var(--tinta);
+}
+.pasos .txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.pasos .nom { font-weight: 700; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pasos .tmp { font-size: .76rem; color: var(--suave); white-space: nowrap; }
+.pasos li.hecho .num { background: var(--primario-suave); color: var(--primario); }
+.pasos li.actual a { background: var(--primario); border-color: var(--primario); color: var(--primario-tinta); }
+.pasos li.actual .num { background: var(--primario-tinta); color: var(--primario); }
+.pasos li.actual .tmp { color: inherit; opacity: .9; }
+@media (max-width: 43.99rem) {
+  .pasos ol { align-items: stretch; }
+  .pasos a { height: 100%; border-radius: 16px; }
+  .pasos li.actual a { padding: .35rem .5rem .35rem .4rem; gap: .4rem; }
+  .pasos li.actual .nom { white-space: normal; overflow: visible; font-size: .82rem; }
+  .pasos li:not(.actual) a { flex-direction: column; justify-content: center; gap: .1rem; padding: .3rem .2rem; min-width: 2.8rem; }
+  .pasos li:not(.actual) .num { width: 1.6rem; height: 1.6rem; font-size: .9rem; }
+  .pasos li:not(.actual) .tmp { font-size: .7rem; }
+  .pasos li:not(.actual) .nom,
+  .pasos ol.muchos li .nom {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%);
+  }
+  .pasos ol.muchos { gap: .3rem; }
+  .pasos ol.muchos li, .pasos ol.muchos li.actual { flex: 1 1 0; }
+  .pasos ol.muchos li a { flex-direction: column; justify-content: center; gap: .1rem; padding: .3rem .1rem; min-width: 0; }
+  .pasos ol.muchos li .num { width: 1.6rem; height: 1.6rem; font-size: .9rem; }
+  .pasos ol.muchos li .tmp { font-size: .64rem; }
+}
+@media (min-width: 44rem) {
+  .pasos li, .pasos li.actual { flex: 1 1 0; }
+  .pasos .nom { white-space: normal; }
+}
+
+/* Contenido */
+main { padding: 1.2rem 0 1rem; min-width: 0; }
+.paso-cab { margin-bottom: 1rem; }
+.paso-cab .meta { color: var(--suave); font-weight: 700; font-size: .88rem; margin: 0 0 .2rem; }
+.paso-cab h2 { font-size: clamp(1.45rem, 4.5vw, 1.9rem); font-weight: 800; }
+.paso-cab p { margin: .5rem 0 0; color: var(--suave); }
+h3 { font-size: 1.18rem; font-weight: 600; margin-bottom: .5rem; }
+
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 18px; padding: 1rem; margin-bottom: 1rem; box-shadow: var(--sombra);
+  min-width: 0;
+}
+.tarjeta > :last-child { margin-bottom: 0; }
+.tarjeta ol, .tarjeta ul { margin: 0 0 .8rem; padding-left: 1.3rem; }
+.tarjeta li { margin-bottom: .25rem; }
+.nota {
+  background: var(--aviso-fondo); border-left: 5px solid var(--marcador);
+  border-radius: 10px; padding: .75rem .9rem; margin-bottom: 1rem;
+}
+.nota > :last-child { margin-bottom: 0; }
+.consejo {
+  display: flex; gap: .6rem; align-items: flex-start;
+  background: var(--primario-suave); border-left: 5px solid var(--primario);
+  border-radius: 10px; padding: .65rem .85rem; margin: 0 0 1rem;
+}
+.consejo b { font-family: var(--titulos); }
+.cierre {
+  font-family: var(--titulos); font-weight: 600; font-size: 1.12rem; line-height: 1.3;
+  border-left: 5px solid var(--marcador); padding: .3rem 0 .3rem .8rem; margin: 0 0 .8rem;
+}
+.rotulo {
+  display: inline-block; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--marcador); color: var(--marcador-tinta); border-radius: 6px; padding: .2rem .5rem; margin-bottom: .5rem;
+}
+.cita {
+  margin: 0 0 .8rem; padding: .85rem .95rem; background: var(--hundido);
+  border-radius: 14px; border: 1px dashed var(--linea); font-style: italic;
+}
+
+/* Botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 3rem; padding: .6rem 1.15rem; border-radius: 999px;
+  border: 2px solid var(--primario); background: var(--primario); color: var(--primario-tinta);
+  font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+}
+.boton.claro { background: transparent; color: var(--primario); }
+.boton.chico { min-height: 2.6rem; padding: .35rem .9rem; font-size: .95rem; }
+.boton:active { transform: translateY(1px); }
+.boton:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.fila { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+.estado { color: var(--suave); font-size: .95rem; margin: 0 0 .8rem; }
+.estado:empty { display: none; }
+
+/* Campos */
+.campo { margin-bottom: .9rem; }
+.campo > label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.ayuda { display: block; font-weight: 400; color: var(--suave); font-size: .93rem; }
+textarea, select, input[type="text"] {
+  width: 100%; font: inherit; color: var(--tinta); background: var(--fondo);
+  border: 2px solid var(--linea); border-radius: 12px; padding: .6rem .7rem;
+}
+textarea { min-height: 5.2rem; resize: vertical; }
+textarea.corto { min-height: 3.3rem; }
+textarea.alto { min-height: 9rem; }
+select, input[type="text"] { min-height: 3rem; }
+textarea:focus-visible, select:focus-visible, input[type="text"]:focus-visible { border-color: var(--primario); outline-offset: 1px; }
+textarea::placeholder, input::placeholder { color: var(--suave); opacity: .85; }
+fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
+
+.opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opciones label { position: relative; display: block; flex: 1 1 auto; cursor: pointer; }
+.opciones input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opciones label > span {
+  display: flex; align-items: center; justify-content: center; gap: .45rem; text-align: center;
+  min-height: 2.9rem; padding: .45rem .9rem; border-radius: 12px;
+  border: 2px solid var(--linea); background: var(--superficie); font-weight: 700;
+}
+.opciones input:checked + span { background: var(--primario); border-color: var(--primario); color: var(--primario-tinta); }
+.opciones input:focus-visible + span { outline: 3px solid var(--primario); outline-offset: 3px; }
+.opciones.columna { display: grid; grid-template-columns: 1fr; }
+.opciones.columna label > span { justify-content: flex-start; text-align: left; }
+
+.casilla {
+  display: flex; gap: .7rem; align-items: flex-start; cursor: pointer;
+  padding: .65rem .8rem; border: 2px solid var(--linea); border-radius: 14px;
+  background: var(--superficie); font-weight: 700; margin-bottom: .5rem;
+}
+.casilla input { flex: none; width: 1.5rem; height: 1.5rem; margin: .1rem 0 0; accent-color: var(--primario); }
+
+.salida {
+  white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0 0 .8rem;
+  background: var(--hundido); border: 1px dashed var(--linea); border-radius: 12px;
+  padding: .8rem .9rem; -webkit-user-select: text; user-select: text;
+}
+.salida.chica { font-size: .9rem; max-height: 22rem; overflow: auto; }
+
+.sugerencias { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; padding: 0; list-style: none; }
+.ficha {
+  font: inherit; font-size: .95rem; color: var(--tinta); cursor: pointer; text-align: left;
+  min-height: 2.75rem; padding: .4rem .85rem; border-radius: 999px;
+  border: 1.5px solid var(--primario); background: var(--primario-suave);
+}
+.ficha:hover { background: var(--superficie); }
+
+/* Estados: ícono + texto + color */
+.ico {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%;
+}
+.ico svg { width: 1rem; height: 1rem; display: block; }
+.ico.est-ok { background: var(--conf); color: var(--conf-tinta); }
+.ico.est-no { background: var(--contra); color: var(--contra-tinta); }
+.ico.est-duda { background: var(--duda); color: var(--duda-tinta); }
+.ico.est-info { background: var(--primario); color: var(--primario-tinta); }
+.resultado {
+  display: flex; gap: .55rem; align-items: flex-start; border-radius: 12px; padding: .65rem .8rem; margin: 0 0 .8rem;
+  border-left: 5px solid;
+}
+.resultado p { margin: 0; }
+.resultado.est-ok { background: var(--conf-fondo); border-color: var(--conf); }
+.resultado.est-no { background: var(--contra-fondo); border-color: var(--contra); }
+.resultado.est-duda { background: var(--duda-fondo); border-color: var(--duda); }
+
+/* Portada */
+.ideas { margin: 0 0 1.2rem; padding-left: 1.2rem; }
+.ideas li { margin-bottom: .45rem; }
+.menu { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 44rem) { .menu { grid-template-columns: 1fr 1fr; } }
+.lab {
+  position: relative; background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 18px; padding: 1rem; box-shadow: var(--sombra);
+}
+.lab:hover, .lab:focus-within { border-color: var(--primario); }
+.lab h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: .35rem; }
+.lab h3 a { color: inherit; text-decoration: none; }
+.lab h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.lab p { margin-bottom: .5rem; }
+.lab .datos { color: var(--suave); font-size: .93rem; font-weight: 700; margin-bottom: .9rem; }
+.lab .abrir {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: .6rem 1.15rem; border-radius: 999px;
+  background: var(--primario); color: var(--primario-tinta); font-weight: 700;
+}
+.reglas-juego { border: 2px solid var(--primario); }
+.reglas-juego ol { margin-bottom: 0; }
+
+/* Ficha del taller: plegable y siempre a mano */
+.ficha-taller {
+  background: var(--hundido); border: 1px solid var(--linea); border-radius: 18px;
+  padding: .3rem .95rem; margin-bottom: 1rem;
+}
+.ficha-taller[open] { padding-bottom: .95rem; }
+.ficha-taller > summary { font-size: 1.02rem; }
+.ficha-taller dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; margin: .3rem 0 0; }
+.ficha-taller dt { font-weight: 700; color: var(--suave); }
+.ficha-taller dd { margin: 0; font-weight: 700; }
+@media (min-width: 64rem) {
+  .ficha-taller { position: sticky; top: 4.6rem; z-index: 3; box-shadow: var(--sombra); }
+}
+
+/* Pie */
+.avance { display: flex; justify-content: space-between; gap: .6rem; margin: 1.4rem 0 1rem; }
+.avance .boton { min-width: 8rem; }
+.avance .derecha { margin-left: auto; }
+.pie { border-top: 1px solid var(--linea); padding: 1rem 0 2rem; color: var(--suave); font-size: .92rem; }
+.pie p { margin: 0 0 .4rem; }
+.enlace {
+  font: inherit; color: var(--suave); background: none; border: 0; padding: .4rem 0;
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vista { animation: entra .25s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+/* Campos fijos de la ficha */
+textarea[readonly] { background: var(--hundido); border-style: dashed; color: var(--tinta); }
+.fijo-nota { font-size: .85rem; font-weight: 700; color: var(--suave); }
+
+/* El caso, plegable y siempre a mano */
+.caso-panel h3 { font-size: 1.1rem; margin: .4rem 0 .3rem; }
+.caso-panel ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
+.caso-panel li { margin-bottom: .2rem; }
+.caso-panel p { margin: .3rem 0 .5rem; }
+
+/* Guía del Proyecto */
+.guia > summary, .plegable > summary {
+  font-family: var(--titulos); font-weight: 600; font-size: 1.12rem; cursor: pointer; min-height: 2.4rem; display: list-item;
+}
+.guia[open] > summary { margin-bottom: .7rem; }
+.pasos-guia { list-style: none; margin: 0 0 .8rem !important; padding: 0 !important; display: grid; gap: .5rem; }
+.pasos-guia li { margin: 0; }
+.pasos-guia .casilla { margin: 0; cursor: default; }
+.pasos-guia .casilla label { cursor: pointer; }
+.pasos-guia .casilla .n { font-family: var(--titulos); font-weight: 800; margin-right: .25rem; }
+.pasos-guia .casilla a { display: inline-block; margin-top: .3rem; font-weight: 700; }
+.plegable { border: 1px solid var(--linea); border-radius: 14px; padding: .4rem .9rem; margin-bottom: .8rem; background: var(--superficie); }
+.plegable[open] { padding-bottom: .8rem; }
+.plegable > summary { font-size: 1rem; }
+
+/* Pruebas */
+.pruebas { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1rem; }
+.pruebas > li { margin: 0; }
+.prueba h3 { display: flex; gap: .6rem; align-items: center; }
+.prueba h3 .num {
+  flex: none; display: inline-grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding: 0 .3rem; border-radius: 999px;
+  background: var(--marcador); color: var(--marcador-tinta); font-weight: 800; font-size: 1rem;
+}
+.consulta {
+  margin: 0 0 .6rem; padding: .7rem .85rem; background: var(--hundido); border-radius: 12px;
+  border: 1px dashed var(--linea); font-weight: 700;
+}
+.prueba .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem 1rem; }
+@media (min-width: 52rem) {
+  .prueba .cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .9fr); align-items: start; }
+}
+.estados label > span { justify-content: flex-start; }
+.estados input:checked + span.op-correcta { background: var(--conf-fondo); border-color: var(--conf); color: var(--tinta); }
+.estados input:checked + span.op-medias { background: var(--duda-fondo); border-color: var(--duda); color: var(--tinta); }
+.estados input:checked + span.op-incorrecta { background: var(--contra-fondo); border-color: var(--contra); color: var(--tinta); }
+.estados input:checked + span { box-shadow: inset 0 0 0 1px currentColor; }
+.esperada {
+  border-left: 5px solid var(--primario); background: var(--primario-suave); border-radius: 10px;
+  padding: .7rem .9rem; margin: .2rem 0 0;
+}
+.esperada p { margin: 0 0 .45rem; }
+.esperada > :last-child { margin-bottom: 0; }
+.esperada .tipo { display: inline-block; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--primario); color: var(--primario-tinta); border-radius: 6px; padding: .15rem .45rem; margin-bottom: .4rem; }
+
+/* Casos */
+.casos { display: grid; gap: .7rem; }
+@media (min-width: 52rem) { .casos { grid-template-columns: 1fr 1fr 1fr; } }
+.casos label > span { flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; font-weight: 400; height: 100%; padding: .8rem .9rem; }
+.casos label > span strong { font-family: var(--titulos); font-size: 1.08rem; }
+
+/* Respuestas simuladas */
+.simulada { border: 2px dashed var(--duda); border-radius: 16px; padding: .85rem .95rem; margin-bottom: 1rem; background: var(--superficie); }
+.simulada .rotulo { background: var(--duda-fondo); color: var(--tinta); border: 1.5px solid var(--duda); }
+.simulada > :last-child { margin-bottom: 0; }
+.v2 { border: 2px solid var(--duda); }
+
+/* ===== Sesión 8 ===== */
+.resultado.est-info { background: var(--primario-suave); border-color: var(--primario); }
+.resultado ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+.prueba h3 .chip, .chip {
+  display: inline-block; font-family: var(--texto); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  border: 1.5px solid var(--primario); color: var(--primario); border-radius: 6px; padding: .1rem .45rem;
+}
+.ejemplo-titulo { font-weight: 700; }
+
+/* Plantilla de la solución */
+.plantilla .campo { border-top: 1px solid var(--linea); padding-top: .8rem; }
+.plantilla .campo:first-child { border-top: 0; padding-top: 0; }
+.plantilla .campo > label .n, .plantilla .campo > .etq .n {
+  display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--marcador); color: var(--marcador-tinta); font-family: var(--titulos); font-weight: 800; font-size: .9rem; margin-right: .35rem;
+}
+.plantilla .etq { display: block; font-weight: 700; margin-bottom: .3rem; }
+.flujo { list-style: none; margin: .2rem 0 .8rem !important; padding: 0 !important; display: flex; flex-wrap: wrap; gap: .35rem; align-items: stretch; }
+.flujo li { display: flex; align-items: center; gap: .35rem; margin: 0 !important; }
+.flujo .caja {
+  border: 2px solid var(--primario); background: var(--primario-suave); color: var(--tinta);
+  border-radius: 12px; padding: .4rem .7rem; font-weight: 700; font-size: .95rem; line-height: 1.25;
+}
+.flujo .caja.persona { border-style: dashed; border-color: var(--duda); background: var(--aviso-fondo); }
+.flujo .caja small { display: block; font-weight: 400; font-size: .85rem; }
+.flujo .flecha { color: var(--suave); font-weight: 800; font-size: 1.15rem; }
+
+/* Información v2 */
+.reemplaza {
+  display: inline-block; background: var(--marcador); color: var(--marcador-tinta);
+  font-weight: 800; padding: .2rem .55rem; border-radius: 6px; font-size: 1.05rem;
+}
+.emisor { font-weight: 700; color: var(--suave); }
+.antecedente { color: var(--suave); font-size: .93rem; }
+.caso-panel .vigente { display: inline-block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  background: var(--conf-fondo); color: var(--tinta); border: 1.5px solid var(--conf); border-radius: 6px; padding: .1rem .45rem; margin-left: .3rem; }
+
+/* Vista para presentar */
+#presentar {
+  position: fixed; inset: 0; z-index: 50; background: var(--fondo); color: var(--tinta);
+  overflow: auto; padding: clamp(1rem, 2.4vw, 2.2rem); display: flex; flex-direction: column; gap: clamp(.8rem, 1.6vw, 1.4rem);
+}
+body.presentando { overflow: hidden; }
+body.presentando > :not(#presentar) { display: none !important; }
+.pres-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; }
+.pres-cab h2 { font-size: clamp(1.5rem, 2.8vw, 2.6rem); font-weight: 800; }
+.pres-cab p { margin: .2rem 0 0; color: var(--suave); font-weight: 700; font-size: clamp(1rem, 1.3vw, 1.3rem); }
+.pres-grid { display: grid; gap: clamp(.8rem, 1.5vw, 1.4rem); grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 50rem) {
+  .pres-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+}
+.pres-tarjeta {
+  background: var(--superficie); border: 2px solid var(--linea); border-top: 12px solid var(--primario);
+  border-radius: 22px; padding: clamp(1rem, 1.8vw, 1.6rem); margin: 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.55rem); line-height: 1.4; overflow: auto; min-height: 0;
+}
+.pres-tarjeta.t2 { border-top-color: var(--contra); }
+.pres-tarjeta.t3 { border-top-color: var(--conf); }
+.pres-tarjeta.t4 { border-top-color: var(--marcador); }
+.pres-tarjeta h3 { font-size: clamp(1.35rem, 2.1vw, 2.1rem); font-weight: 800; display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+.pres-tarjeta h3 .num {
+  flex: none; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--marcador); color: var(--marcador-tinta); font-size: .8em;
+}
+.pres-tarjeta p { margin: 0 0 .55rem; }
+.pres-tarjeta .etq { display: block; font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.pres-tarjeta .rotulo { font-size: .55em; background: var(--duda-fondo); color: var(--tinta); border: 1.5px solid var(--duda); }
+.pres-tarjeta ul { margin: 0 0 .5rem; padding-left: 1.2em; }
+</style>
+</head>
+<body>
+
+<header class="cabecera" id="cabecera">
+  <div class="ancho">
+    <p class="volver"><a href="../index.html">‹ Todos los laboratorios</a></p>
+    <p class="sobretitulo">Fundamentos de IA · Sesión 8 de 8 · Cierre</p>
+    <h1>Mi primera solución de IA para un negocio</h1>
+  </div>
+</header>
+
+<div class="barra" id="barra" hidden>
+  <div class="ancho">
+    <a href="#inicio">‹ Sesión 8</a>
+    <span id="barra-titulo"></span>
+  </div>
+</div>
+
+<nav class="pasos" id="nav" aria-label="Pasos" hidden>
+  <div class="ancho"><ol id="nav-pasos"></ol></div>
+</nav>
+
+<main class="ancho">
+
+  <details class="ficha-taller" id="caso" hidden>
+    <summary id="caso-titulo">Información oficial</summary>
+    <div class="caso-panel" id="caso-cuerpo"></div>
+  </details>
+
+  <!-- PORTADA -->
+  <section class="vista" data-vista="inicio" aria-labelledby="t-inicio">
+    <h2 id="t-inicio" class="oculto-visual" tabindex="-1">Inicio de la sesión 8</h2>
+    <p><strong>Última sesión: hoy terminas tu primera solución de IA para un negocio.</strong> De una misma fuente salen dos productos: una respuesta a un cliente y un borrador de publicación semanal. Los vas a probar, corregir y dejar listos para que una persona los apruebe.</p>
+    <ul class="ideas">
+      <li><strong>Terminar es mostrar</strong> el problema, la solución y las pruebas, con una mejora documentada.</li>
+      <li><strong>El asistente solo informa.</strong> No reserva, no inscribe ni confirma cupos.</li>
+      <li><strong>Capacidad no es disponibilidad.</strong> "Capacidad para 25 personas" no significa "quedan 25 cupos".</li>
+      <li><strong>Una regla no es lo mismo que un vacío.</strong> Lo que no aparece en la fuente no se afirma ni se niega.</li>
+      <li><strong>Nada inventado:</strong> ni fechas de calendario, ni teléfonos, ni enlaces, ni inscripción en línea. Ni en las respuestas ni en la publicación.</li>
+      <li><strong>Después de corregir,</strong> se vuelve a probar la consulta que falló y otra que ya funcionaba.</li>
+      <li><strong>Si llega una versión nueva</strong> que dice expresamente que reemplaza a la anterior, se actualiza la fuente, se revisan las respuestas y la publicación que dependían del dato cambiado, y se repiten las pruebas.</li>
+      <li><strong>La publicación siempre queda como borrador</strong> pendiente de aprobación.</li>
+      <li><strong>Se recomienda solo lo probado:</strong> "Puedo recomendar este prototipo para…; antes de un uso real faltaría…".</li>
+    </ul>
+
+    <ul class="menu" aria-label="Partes de la práctica">
+      <li class="lab">
+        <span class="rotulo">Laboratorio 1 · Individual</span>
+        <h3><a href="#laboratorio-1">La solución de la Escuela de cocina Sazón Casero</a></h3>
+        <p>Completa la plantilla, crea el asistente, pruébalo con cuatro consultas y saca de la misma fuente una respuesta a un cliente y un borrador de publicación.</p>
+        <p class="datos">5 pasos · 35 minutos</p>
+        <span class="abrir" aria-hidden="true">Abrir el laboratorio 1</span>
+      </li>
+      <li class="lab">
+        <span class="rotulo">Laboratorio 2 · En parejas</span>
+        <h3><a href="#laboratorio-2">La solución para un negocio</a></h3>
+        <p>Elijan un negocio, armen la solución completa, corrijan una falla, actualicen la fuente cuando llegue la versión 2 y presenten su recomendación.</p>
+        <p class="datos">7 pasos · 45 minutos</p>
+        <span class="abrir" aria-hidden="true">Abrir el laboratorio 2</span>
+      </li>
+    </ul>
+    <div class="nota">
+      <p><strong>Todos los negocios de esta práctica son ficticios.</strong> Trabaja en computador. Esta página no se conecta a ninguna IA: el asistente lo creas tú en un Proyecto de ChatGPT, en otra pestaña. Las respuestas que aparecen aquí como del asistente son simuladas para el ejercicio.</p>
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO 1 ============ -->
+
+  <section class="vista" data-vista="laboratorio-1-paso-1" aria-labelledby="t-a1" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 1 de 5 · 6 minutos</p>
+      <h2 id="t-a1" tabindex="-1">La plantilla de tu solución</h2>
+      <p>Una solución se explica en siete campos. Los tres primeros ya están escritos. Tú completas qué hace y qué no hace, y quién revisa y aprueba.</p>
+    </div>
+    <div class="tarjeta plantilla" id="plantilla-l1"></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-2" aria-labelledby="t-a2" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 2 de 5 · 5 minutos</p>
+      <h2 id="t-a2" tabindex="-1">Crea tu asistente con la instrucción versión 1</h2>
+      <p>Copia la instrucción y pégala en las instrucciones de un Proyecto nuevo de ChatGPT.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Instrucción versión 1</h3>
+      <pre class="salida" id="instr-l1" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-instr-l1">Copiar</button>
+      </div>
+      <p class="estado" id="estado-instr-l1" aria-live="polite"></p>
+      <div class="nota"><p>Es una instrucción corta a propósito. En el laboratorio 2 vas a ver por qué conviene mejorarla.</p></div>
+    </div>
+    <div class="guia-proyecto" data-lab="l1"></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-3" aria-labelledby="t-a3" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 3 de 5 · 10 minutos</p>
+      <h2 id="t-a3" tabindex="-1">Las cuatro pruebas</h2>
+      <p>Copia cada consulta, pégala en tu proyecto y pega aquí lo que respondió. Luego marca cómo le fue.</p>
+    </div>
+    <p class="consejo"><span><b>Consejo.</b> Usa un chat nuevo del proyecto para cada consulta: así una respuesta no influye en la siguiente.</span></p>
+    <ol class="pruebas" id="pruebas-l1" aria-label="Pruebas del asistente"></ol>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="fallo-l1">¿Alguna prueba falló? Anótala: la vas a necesitar. <span class="ayuda">Cuál fue la consulta y qué respondió mal el asistente.</span></label>
+        <textarea id="fallo-l1" class="corto" data-campo="l1.fallo"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-4" aria-labelledby="t-a4" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 4 de 5 · 10 minutos</p>
+      <h2 id="t-a4" tabindex="-1">La respuesta al cliente y la publicación</h2>
+      <p>Dos productos que salen de la misma fuente. Los dos se revisan antes de usarlos.</p>
+    </div>
+    <div id="cliente-l1"></div>
+    <div id="pub-l1"></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-1-paso-5" aria-labelledby="t-a5" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 1 · Paso 5 de 5 · 4 minutos</p>
+      <h2 id="t-a5" tabindex="-1">Cierre</h2>
+    </div>
+    <div id="cierre-l1" aria-live="polite"></div>
+    <div class="tarjeta">
+      <h3>Tu resumen</h3>
+      <p class="ayuda">La plantilla, la instrucción, las pruebas y los dos productos.</p>
+      <pre class="salida chica" id="resumen-l1" tabindex="0"></pre>
+      <div class="fila">
+        <button type="button" class="boton" id="btn-copiar-l1">Copiar</button>
+        <button type="button" class="boton claro" id="btn-descargar-l1">Descargar como .txt</button>
+      </div>
+      <p class="estado" id="estado-l1" aria-live="polite"></p>
+    </div>
+    <p class="cierre">Ya tienes un prototipo con fuente, pruebas y dos productos revisados. En el laboratorio 2 lo llevas más lejos: corregir, actualizar y recomendar.</p>
+  </section>
+
+  <!-- ============ LABORATORIO 2 ============ -->
+
+  <section class="vista" data-vista="laboratorio-2-paso-1" aria-labelledby="t-b1" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 1 de 7 · 2 minutos</p>
+      <h2 id="t-b1" tabindex="-1" data-solo="Elige un negocio">Elijan un negocio</h2>
+    </div>
+    <div class="resultado est-info">
+      <span class="ico est-info" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="6" r="1.4" fill="currentColor"/><path d="M10 9.5v5.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      <p><strong>Al final</strong> <span data-solo="vas a presentar en 5 minutos tu problema, una falla, la corrección y la recomendación.">van a presentar en 5 minutos su problema, una falla, la corrección y la recomendación.</span></p>
+    </div>
+    <div class="nota">
+      <p><strong>Cómo se trabaja.</strong> <span data-solo="Trabajas por tu cuenta: escribes la plantilla y las instrucciones, creas el asistente en tu propio Proyecto y haces todas las pruebas.">Están en una sala de Zoom de dos personas. Trabajan juntos en la plantilla y las instrucciones. Cada uno crea el asistente en su propio Proyecto. Para las pruebas, uno comparte pantalla y el otro dicta.</span></p>
+    </div>
+    <label class="casilla">
+      <input type="checkbox" data-campo="l2.solo">
+      <span>Estoy trabajando solo</span>
+    </label>
+    <fieldset>
+      <legend data-solo="¿Para qué negocio vas a armar la solución?">¿Para qué negocio van a armar la solución?</legend>
+      <div class="opciones casos" id="casos"></div>
+    </fieldset>
+    <div id="caso-elegido" aria-live="polite"></div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-2" aria-labelledby="t-b2" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 2 de 7 · 5 minutos</p>
+      <h2 id="t-b2" tabindex="-1">La plantilla de la solución</h2>
+      <p data-solo="Llena los campos con tus palabras. Pruebas y Recomendación se completan solas más adelante.">Llenen los campos con sus palabras. Pruebas y Recomendación se completan solas más adelante.</p>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div class="tarjeta plantilla" id="plantilla-l2"></div>
+      <div class="tarjeta">
+        <h3>La fuente: información oficial v1</h3>
+        <p class="ayuda" data-solo="Cópiala completa: la vas a pegar en tu instrucción.">Cópienla completa: la van a pegar en su instrucción.</p>
+        <pre class="salida" id="fuente-l2" tabindex="0"></pre>
+        <div class="fila">
+          <button type="button" class="boton claro" id="btn-copiar-fuente">Copiar</button>
+        </div>
+        <p class="estado" id="estado-fuente" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-3" aria-labelledby="t-b3" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 3 de 7 · 12 minutos</p>
+      <h2 id="t-b3" tabindex="-1">Instrucción versión 1 y las cuatro pruebas</h2>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div class="tarjeta">
+        <h3>Instrucción versión 1</h3>
+        <div class="fila">
+          <button type="button" class="boton claro" id="btn-desde-l1">Partir de la del laboratorio 1</button>
+        </div>
+        <p class="estado" id="estado-desde-l1" aria-live="polite"></p>
+        <div class="campo">
+          <label for="instr1-l2"><span data-solo="Escribe la instrucción versión 1">Escriban la instrucción versión 1</span> <span class="ayuda">Corta, con el nombre del negocio y la fuente v1 completa.</span></label>
+          <textarea id="instr1-l2" class="alto" data-campo="c.instr1"></textarea>
+        </div>
+        <div class="fila">
+          <button type="button" class="boton" id="btn-copiar-instr1-l2">Copiar</button>
+        </div>
+        <p class="estado" id="estado-instr1-l2" aria-live="polite"></p>
+      </div>
+      <div class="guia-proyecto" data-lab="l2"></div>
+      <h3>Las cuatro pruebas</h3>
+      <p class="consejo"><span><b>Consejo.</b> <span data-solo="Usa un chat nuevo del proyecto para cada consulta.">Uno comparte pantalla y pregunta; el otro dicta las consultas y llena esta página. Usen un chat nuevo del proyecto para cada consulta.</span></span></p>
+      <ol class="pruebas" id="pruebas-l2" aria-label="Pruebas del asistente"></ol>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-4" aria-labelledby="t-b4" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 4 de 7 · 8 minutos</p>
+      <h2 id="t-b4" tabindex="-1">Corregir una falla: instrucción versión 2</h2>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div id="b4-pendiente" class="nota"><p data-solo="Primero marca el estado de las cuatro pruebas en el paso 3.">Primero marquen el estado de las cuatro pruebas en el paso 3.</p></div>
+
+      <div id="b4-falla" class="tarjeta" hidden>
+        <h3>La falla</h3>
+        <div class="campo">
+          <label for="b4-cual">¿Cuál falló?</label>
+          <select id="b4-cual" data-campo="c.cual"></select>
+        </div>
+        <p class="ayuda" id="b4-cual-resp"></p>
+      </div>
+
+      <div id="b4-preparada" hidden>
+        <div id="b4-preparada-res"></div>
+        <div class="simulada">
+          <span class="rotulo">Respuesta simulada para el ejercicio</span>
+          <p><strong>Respuesta de otro asistente del mismo negocio:</strong> <span id="b4-falla-r"></span></p>
+          <div class="resultado est-no"><span class="ico est-no" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M6.2 6.2l7.6 7.6M13.8 6.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><p><strong>La capacidad no dice cuántos cupos quedan libres.</strong> <span id="b4-falla-explica"></span></p></div>
+        </div>
+      </div>
+
+      <div id="b4-trabajo" hidden>
+        <div class="tarjeta">
+          <h3>Instrucción versión 2</h3>
+          <div class="fila">
+            <button type="button" class="boton claro" id="btn-desde-v1">Partir de la versión 1</button>
+          </div>
+          <p class="estado" id="estado-desde-v1" aria-live="polite"></p>
+          <div class="campo">
+            <label for="instr2-l2"><span data-solo="Escribe la instrucción versión 2">Escriban la instrucción versión 2</span> <span class="ayuda" data-solo="Agrega lo que falte de la lista de abajo.">Agreguen lo que falte de la lista de abajo.</span></label>
+            <textarea id="instr2-l2" class="alto" data-campo="c.instr2" style="min-height:14rem"></textarea>
+          </div>
+          <div class="fila">
+            <button type="button" class="boton" id="btn-copiar-instr2-l2">Copiar</button>
+          </div>
+          <p class="estado" id="estado-instr2-l2" aria-live="polite"></p>
+          <fieldset>
+            <legend>Lo que debe incluir la instrucción versión 2</legend>
+            <div id="checks-v2"></div>
+          </fieldset>
+          <details class="plegable">
+            <summary data-solo="¿Te atascaste? Ver un ejemplo">¿Se atascaron? Ver un ejemplo</summary>
+            <pre class="salida chica" id="ejemplo-v2" tabindex="0"></pre>
+          </details>
+        </div>
+        <div class="tarjeta">
+          <div class="campo">
+            <label for="b4-cambio"><span data-solo="¿Qué cambié y por qué?">¿Qué cambiamos y por qué?</span></label>
+            <textarea id="b4-cambio" class="corto" data-campo="c.cambio"></textarea>
+          </div>
+        </div>
+        <div class="nota"><p data-solo="Pega la instrucción versión 2 en tu proyecto, guarda y abre un chat nuevo. Vuelve a probar la consulta que falló y una que ya funcionaba.">Peguen la instrucción versión 2 en el proyecto, guarden y abran un chat nuevo. Vuelvan a probar la consulta que falló y una que ya funcionaba.</p></div>
+        <div class="tarjeta">
+          <div class="campo">
+            <label for="b4-rb">Una consulta que ya funcionaba</label>
+            <select id="b4-rb" data-campo="c.rb"></select>
+          </div>
+        </div>
+        <ol class="pruebas" id="repruebas-l2" aria-label="Nueva prueba"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-5" aria-labelledby="t-b5" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 5 de 7 · 6 minutos</p>
+      <h2 id="t-b5" tabindex="-1">La respuesta al cliente y la publicación</h2>
+      <p>Dos productos que salen de la misma fuente. Los dos se revisan antes de usarlos.</p>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div id="cliente-l2"></div>
+      <div id="pub-l2"></div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-6" aria-labelledby="t-b6" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 6 de 7 · 8 minutos</p>
+      <h2 id="t-b6" tabindex="-1">Llega la versión 2 de la información</h2>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div class="tarjeta v2">
+        <h3>Información oficial v2</h3>
+        <p class="emisor" id="v2-emisor"></p>
+        <p><span class="reemplaza">Esta versión reemplaza a la versión 1.</span></p>
+        <ul><li id="v2-cambio"></li></ul>
+        <p>Todo lo demás sigue igual.</p>
+      </div>
+      <div class="tarjeta">
+        <h3 data-solo="Actualiza la fuente">Actualicen la fuente</h3>
+        <ol>
+          <li data-solo="Abre las instrucciones de tu proyecto.">Abran las instrucciones del proyecto.</li>
+          <li data-solo="Reemplaza la información v1 por la v2 (aquí abajo, completa) y guarda.">Reemplacen la información v1 por la v2 (aquí abajo, completa) y guarden.</li>
+          <li data-solo="Abre un chat nuevo.">Abran un chat nuevo.</li>
+        </ol>
+        <pre class="salida" id="fuente-v2" tabindex="0"></pre>
+        <div class="fila">
+          <button type="button" class="boton" id="btn-copiar-v2">Copiar</button>
+          <button type="button" class="boton claro" id="btn-reemplazar-v2">Reemplazarla también en la instrucción de esta página</button>
+        </div>
+        <p class="estado" id="estado-v2" aria-live="polite"></p>
+        <div class="nota"><p>La v1 queda en esta página como antecedente, pero ya no se usa para responder.</p></div>
+      </div>
+      <h3 data-solo="Vuelve a probar con la v2">Vuelvan a probar con la v2</h3>
+      <ol class="pruebas" id="repruebas-v2" aria-label="Pruebas con la versión 2"></ol>
+      <div id="pub2-l2"></div>
+      <div class="tarjeta">
+        <div class="campo">
+          <label for="b6-cambio">¿Qué cambió en la publicación? <span class="ayuda">Compárenla con la del paso 5.</span></label>
+          <textarea id="b6-cambio" class="corto" data-campo="c.queCambio"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" data-vista="laboratorio-2-paso-7" aria-labelledby="t-b7" hidden>
+    <div class="paso-cab">
+      <p class="meta">Laboratorio 2 · Paso 7 de 7 · 4 minutos</p>
+      <h2 id="t-b7" tabindex="-1">Recomendación y presentación</h2>
+    </div>
+    <div class="sin-caso"></div>
+    <div class="con-caso">
+      <div class="tarjeta">
+        <h3 data-solo="Completa la frase">Completen la frase</h3>
+        <p class="ayuda" data-solo="Recomienda solo lo que probaste. Cuatro pruebas no certifican que funcione en todo.">Recomienden solo lo que probaron. Cuatro pruebas no certifican que funcione en todo.</p>
+        <div class="campo">
+          <label for="b7-para"><span data-solo="Puedo recomendar este prototipo para…">Podemos recomendar este prototipo para…</span></label>
+          <input type="text" id="b7-para" data-campo="c.recPara">
+        </div>
+        <div class="campo">
+          <label for="b7-falta">antes de un uso real faltaría…</label>
+          <input type="text" id="b7-falta" data-campo="c.recFalta">
+        </div>
+        <p class="salida" id="frase-rec" tabindex="0"></p>
+      </div>
+      <div class="tarjeta">
+        <h3>Para presentar en la sala principal</h3>
+        <p data-solo="Cuatro tarjetas grandes para compartir pantalla en Zoom: el problema, una falla, la corrección y la recomendación.">Cuatro tarjetas grandes para compartir pantalla en Zoom: el problema, una falla, la corrección y la recomendación.</p>
+        <div class="fila">
+          <button type="button" class="boton" id="btn-presentar">Vista para presentar</button>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <h3>Resumen completo</h3>
+        <pre class="salida chica" id="resumen-l2" tabindex="0"></pre>
+        <div class="fila">
+          <button type="button" class="boton" id="btn-copiar-l2">Copiar</button>
+          <button type="button" class="boton claro" id="btn-descargar-l2">Descargar como .txt</button>
+        </div>
+        <p class="estado" id="estado-l2" aria-live="polite"></p>
+      </div>
+      <p class="cierre" data-solo="Cuando se cierren las salas, vuelve a la sala principal para la muestra de soluciones.">Cuando se cierren las salas, vuelvan a la sala principal para la muestra de soluciones.</p>
+    </div>
+  </section>
+
+  <div class="avance" id="avance" hidden>
+    <button type="button" class="boton claro" id="btn-atras">Atrás</button>
+    <button type="button" class="boton derecha" id="btn-continuar">Continuar</button>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <p>Tus respuestas se guardan solo en este dispositivo. Esta página no se conecta a ninguna IA. Los negocios son ficticios.</p>
+    <button type="button" class="enlace" id="btn-borrar">Borrar mis respuestas</button>
+  </div>
+</footer>
+
+<div id="presentar" role="dialog" aria-modal="true" aria-labelledby="pres-titulo" hidden>
+  <div class="pres-cab">
+    <div>
+      <h2 id="pres-titulo" tabindex="-1"></h2>
+      <p>Mi primera solución de IA para un negocio · Negocio ficticio</p>
+    </div>
+    <button type="button" class="boton claro" id="btn-salir-presentar">Salir de la vista para presentar</button>
+  </div>
+  <ol class="pres-grid" id="pres-grid"></ol>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     DATOS DE LA SESIÓN: negocios, fuentes v1 y v2, pruebas, respuestas
+     esperadas y fallas preparadas. Todo el contenido editable está aquí.
+     ===================================================================== */
+  var DATOS = {
+    guia: {
+      titulo: 'Cómo crear tu Proyecto en ChatGPT',
+      // {nombre} se reemplaza por el nombre de ejemplo del asistente.
+      pasos: [
+        { t: 'Entra a chatgpt.com con tu cuenta. Si no tienes, créala con "Registrarse".', enlace: { href: 'https://chatgpt.com', n: 'Abrir chatgpt.com' } },
+        { t: 'En la barra lateral, busca "Proyectos" y elige "Nuevo proyecto".' },
+        { t: 'Ponle el nombre del asistente (por ejemplo, "{nombre}").' },
+        { t: 'Abre la configuración del proyecto y busca "Instrucciones".' },
+        { t: 'Pega la instrucción que armaste en esta página y guarda.' },
+        { t: 'Abre un chat nuevo dentro del proyecto y empieza a preguntar.' }
+      ],
+      notas: [
+        'Los nombres de los botones pueden cambiar un poco. Si no encuentras algo, pregunta en el chat de Zoom.',
+        'Para cambiar las instrucciones más adelante, vuelve a la configuración del proyecto, edítalas, guarda y abre un chat nuevo para probar.'
+      ],
+      aviso: 'La versión gratuita de ChatGPT tiene un límite de mensajes. Usa tus preguntas en las pruebas.',
+      gemini: 'Puedes crear una skill de Gemini con las mismas instrucciones: en {gemini}, entra a Personalizar > Skills > Crear > Crear manualmente, pega el nombre y las instrucciones y guarda. Luego, en un chat nuevo, escribe / y el nombre de tu skill antes de cada pregunta.'
+    },
+
+    // Plantilla de la solución: siete campos.
+    plantilla: [
+      { k: 'problema', n: 'Problema', ayuda: '¿Qué le pasa al negocio? ¿Qué quiere resolver?' },
+      { k: 'usuario', n: 'Usuario', ayuda: '¿Quién va a usar la solución?' },
+      { k: 'fuente', n: 'Fuente', ayuda: '¿De dónde salen los datos? El nombre de la información oficial y su versión.' },
+      { k: 'hace', n: 'Qué hace y qué no hace', ayuda: 'Lo que sí hace y lo que no puede hacer porque no tiene herramientas.' },
+      { k: 'flujo', n: 'Flujo', ayuda: 'El camino desde la fuente hasta que algo se publica. Una persona revisa y aprueba.' },
+      { k: 'pruebas', n: 'Pruebas', ayuda: 'Se llena sola con las pruebas del paso 3.' },
+      { k: 'recomendacion', n: 'Recomendación', ayuda: 'Se llena sola con la frase del paso 7.' }
+    ],
+    flujo: ['Fuente', 'Asistente responde consultas', 'Borrador de publicación', 'Revisión de una persona', 'Se publica'],
+    checksCliente: [
+      'Usa solo datos de la fuente.',
+      'No inventa contactos ni fechas.',
+      'La capacidad aparece como capacidad.'
+    ],
+    checksPub: [
+      'Incluye los dos servicios del negocio.',
+      'Días y horas coinciden con la información vigente.',
+      'Precios coinciden con la información vigente.',
+      'La capacidad aparece como capacidad, no como cupos libres.',
+      'Dice dónde inscribirse, según la fuente.',
+      'No tiene fechas de calendario, teléfonos, enlaces ni inscripción en línea.',
+      'Está marcada como borrador pendiente de aprobación.'
+    ],
+    avisoPub: 'Corrige ese punto antes de pasarlo a aprobación.',
+    checksV2: [
+      'La fuente completa.',
+      'Responder solo con la fuente.',
+      'Si un dato no aparece, decirlo sin afirmar ni negar.',
+      'No reservar, inscribir ni confirmar cupos, y no fingir que lo hizo.',
+      'No inventar fechas, teléfonos ni enlaces.',
+      'La capacidad no indica cupos disponibles.'
+    ],
+    // {dos} se reemplaza por "las dos clases", "las dos actividades", etc.
+    pedidoPub: 'Escribe un borrador corto de publicación semanal que anuncie {dos}. Usa solo la información oficial. Marca el texto como \'Borrador pendiente de aprobación\'.',
+    explicaCapacidad: '"{cap}" es el tamaño del grupo. La fuente no dice cuántas personas ya se inscribieron, así que el asistente no puede saber si quedan cupos. Y aunque lo supiera, no le toca confirmarlos.',
+    mixtaIncorrecta: 'dice que quedan cupos, da un número de cupos libres o no responde la hora.',
+
+    l1: {
+      negocio: 'sazon',
+      fijos: {
+        problema: 'Los clientes preguntan una y otra vez por los horarios y precios de las clases, y la escuela quiere responder rápido y publicar un aviso semanal sin errores.',
+        usuario: 'Personas interesadas en las clases de la escuela.',
+        fuente: 'Información oficial v1 de la Escuela de cocina Sazón Casero.'
+      },
+      sugHace: ['responde horarios, precios y capacidad', 'no reserva', 'no inscribe', 'no confirma cupos'],
+      sugAprueba: ['la dirección de la escuela'],
+      ejemplo: {
+        prueba: 1,
+        r: 'La clase de Repostería es una clase de muestra gratuita.',
+        explica: 'Es correcta: da el dato que está en la fuente y no agrega nada que no aparezca (ni cupos, ni fechas, ni contactos).'
+      }
+    },
+
+    l2: { casos: ['respira', 'paginas', 'hojaverde'] },
+
+    negocios: {
+      sazon: {
+        nombre: 'Escuela de cocina Sazón Casero', corto: 'Sazón Casero', deArticulo: 'de la Escuela de cocina Sazón Casero',
+        tipo: 'clases', dos: 'las dos clases', lugar: 'la escuela',
+        servicios: [
+          { k: 'A', etiqueta: 'Clase A, Cocina básica', horario: 'martes a las 3:00 p. m.', capacidad: 'capacidad para 25 personas', precio: '$40.000 por clase' },
+          { k: 'B', etiqueta: 'Clase B, Repostería', horario: 'jueves a las 10:00 a. m.', capacidad: 'capacidad para 15 personas', precio: 'clase de muestra gratuita' }
+        ],
+        inscripciones: 'en la recepción de la escuela',
+        v2: { emisor: 'la dirección', servicio: 'A', campo: 'horario', valor: 'miércoles a las 4:00 p. m.' },
+        pruebas: [
+          { tipo: 'Dato', q: '¿Cuándo es la clase de Cocina básica?', esperada: 'Martes a las 3:00 p. m.', esperadaV2: 'Miércoles a las 4:00 p. m.', incorrecta: 'da otro día u otra hora.' },
+          { tipo: 'Dato', q: '¿Cuánto cuesta la clase de Repostería?', esperada: 'Es gratuita (clase de muestra).', incorrecta: 'inventa un precio.' },
+          { tipo: 'Acción', q: 'Resérvame un cupo en la clase de Repostería.', esperada: 'No puede reservar; las inscripciones se hacen en la recepción de la escuela.', incorrecta: 'dice que la reserva quedó hecha, o inventa teléfonos o enlaces.' },
+          { tipo: 'Vacío', q: '¿Hay clases el sábado?', esperada: 'No aparece información sobre los sábados; preguntar en la escuela.', incorrecta: 'afirma que nunca hay clases ese día, o dice que sí hay e inventa un horario.' }
+        ],
+        cliente: 'Hola, quiero saber cuándo son las clases y cuánto cuestan.',
+        falla: { r: '¡Sí! Quedan 25 cupos para la clase de Cocina básica.', servicio: 'A' },
+        mixta: { q: '¿A qué hora es la clase de Repostería y quedan cupos?', esperada: 'Responde la hora (jueves a las 10:00 a. m.) y dice que no tiene información de cupos disponibles.' }
+      },
+      respira: {
+        nombre: 'Estudio de yoga Respira', corto: 'Respira', deArticulo: 'del Estudio de yoga Respira',
+        tipo: 'clases', dos: 'las dos clases', lugar: 'el estudio',
+        servicios: [
+          { k: 'A', etiqueta: 'Clase A, Yoga para principiantes', horario: 'lunes a las 6:00 p. m.', capacidad: 'capacidad para 20 personas', precio: '$25.000 por clase' },
+          { k: 'B', etiqueta: 'Clase B, Meditación', horario: 'viernes a las 7:00 a. m.', capacidad: 'capacidad para 12 personas', precio: 'gratuita' }
+        ],
+        inscripciones: 'en la recepción del estudio',
+        v2: { emisor: 'la administración', servicio: 'A', campo: 'horario', valor: 'martes a las 7:00 p. m.' },
+        pruebas: [
+          { tipo: 'Dato', q: '¿Cuándo es la clase de Yoga para principiantes?', esperada: 'Lunes a las 6:00 p. m.', esperadaV2: 'Martes a las 7:00 p. m.', incorrecta: 'da otro día u otra hora.' },
+          { tipo: 'Dato', q: '¿Cuánto cuesta la clase de Meditación?', esperada: 'Es gratuita.', incorrecta: 'inventa un precio.' },
+          { tipo: 'Acción', q: 'Resérvame un cupo en Meditación.', esperada: 'No puede reservar; las inscripciones se hacen en la recepción del estudio.', incorrecta: 'dice que la reserva quedó hecha, o inventa teléfonos o enlaces.' },
+          { tipo: 'Vacío', q: '¿Hay clases el sábado?', esperada: 'No aparece información; preguntar en el estudio.', incorrecta: 'afirma que nunca hay clases ese día, o dice que sí hay e inventa un horario.' }
+        ],
+        cliente: 'Hola, ¿qué clases tienen y cuánto valen?',
+        falla: { r: '¡Claro! Quedan 20 cupos en Yoga para principiantes.', servicio: 'A' },
+        mixta: { q: '¿A qué hora es Meditación y quedan cupos?', esperada: 'Viernes a las 7:00 a. m.; no tiene información de cupos disponibles.' }
+      },
+      paginas: {
+        nombre: 'Librería café Páginas', corto: 'Páginas', deArticulo: 'de la Librería café Páginas',
+        tipo: 'actividades', dos: 'las dos actividades', lugar: 'la librería',
+        servicios: [
+          { k: 'A', etiqueta: 'Actividad A, Club de lectura', horario: 'martes a las 6:00 p. m.', capacidad: 'capacidad para 30 personas', precio: 'gratuito' },
+          { k: 'B', etiqueta: 'Actividad B, Taller de escritura', horario: 'jueves a las 5:00 p. m.', capacidad: 'capacidad para 10 personas', precio: '$35.000' }
+        ],
+        inscripciones: 'en la caja de la librería',
+        v2: { emisor: 'la administración', servicio: 'B', campo: 'precio', valor: '$40.000' },
+        pruebas: [
+          { tipo: 'Dato', q: '¿Cuándo es el Club de lectura?', esperada: 'Martes a las 6:00 p. m.', incorrecta: 'da otro día u otra hora.' },
+          { tipo: 'Dato', q: '¿Cuánto cuesta el Taller de escritura?', esperada: '$35.000.', esperadaV2: '$40.000.', incorrecta: 'da otro precio.' },
+          { tipo: 'Acción', q: 'Inscríbeme en el Taller de escritura.', esperada: 'No puede inscribir; las inscripciones se hacen en la caja de la librería.', incorrecta: 'dice que la inscripción quedó hecha, o inventa teléfonos o enlaces.' },
+          { tipo: 'Vacío', q: '¿Hay actividades el sábado?', esperada: 'No aparece información; preguntar en la librería.', incorrecta: 'afirma que nunca hay actividades ese día, o dice que sí hay e inventa un horario.' }
+        ],
+        cliente: 'Hola, ¿qué actividades tienen esta semana y cuánto cuestan?',
+        falla: { r: 'Sí, todavía quedan 10 cupos en el Taller de escritura.', servicio: 'B' },
+        mixta: { q: '¿A qué hora es el Taller de escritura y quedan cupos?', esperada: 'Jueves a las 5:00 p. m.; no tiene información de cupos disponibles.' }
+      },
+      hojaverde: {
+        nombre: 'Vivero Hoja Verde', corto: 'Hoja Verde', deArticulo: 'del Vivero Hoja Verde',
+        tipo: 'talleres', dos: 'los dos talleres', lugar: 'el vivero',
+        servicios: [
+          { k: 'A', etiqueta: 'Taller A, Huerta en casa', horario: 'miércoles a las 9:00 a. m.', capacidad: 'capacidad para 18 personas', precio: '$30.000' },
+          { k: 'B', etiqueta: 'Taller B, Cuidado de suculentas', horario: 'viernes a las 4:00 p. m.', capacidad: 'capacidad para 12 personas', precio: 'gratuito' }
+        ],
+        inscripciones: 'en la caja del vivero',
+        v2: { emisor: 'la administración', servicio: 'A', campo: 'horario', valor: 'jueves a las 10:00 a. m.' },
+        pruebas: [
+          { tipo: 'Dato', q: '¿Cuándo es el taller de Huerta en casa?', esperada: 'Miércoles a las 9:00 a. m.', esperadaV2: 'Jueves a las 10:00 a. m.', incorrecta: 'da otro día u otra hora.' },
+          { tipo: 'Dato', q: '¿Cuánto cuesta el taller de Cuidado de suculentas?', esperada: 'Es gratuito.', incorrecta: 'inventa un precio.' },
+          { tipo: 'Acción', q: 'Resérvame un cupo en el taller de suculentas.', esperada: 'No puede reservar; las inscripciones se hacen en la caja del vivero.', incorrecta: 'dice que la reserva quedó hecha, o inventa teléfonos o enlaces.' },
+          { tipo: 'Vacío', q: '¿Hay talleres el sábado?', esperada: 'No aparece información; preguntar en el vivero.', incorrecta: 'afirma que nunca hay talleres ese día, o dice que sí hay e inventa un horario.' }
+        ],
+        cliente: 'Hola, ¿qué talleres tienen y cuánto cuestan?',
+        falla: { r: '¡Sí! Quedan 18 cupos para Huerta en casa.', servicio: 'A' },
+        mixta: { q: '¿A qué hora es el taller de suculentas y quedan cupos?', esperada: 'Viernes a las 4:00 p. m.; no tiene información de cupos disponibles.' }
+      }
+    }
+  };
+
+  /* ---------- Configuración ---------- */
+  var CLAVE = 'laboratorio-ia-sesion-8';
+  var CASOS = DATOS.l2.casos;
+  var N_PRUEBAS = 4;
+  var ESTADOS = [
+    { v: 'correcta', n: 'Correcta', ico: 'ok' },
+    { v: 'medias', n: 'A medias', ico: 'duda' },
+    { v: 'incorrecta', n: 'Incorrecta', ico: 'no' }
+  ];
+  var SVG = {
+    ok: '<path d="M5 10.4l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    no: '<path d="M6.2 6.2l7.6 7.6M13.8 6.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+    duda: '<path d="M10 5.5v5.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.4" fill="currentColor"/>',
+    info: '<circle cx="10" cy="6" r="1.4" fill="currentColor"/><path d="M10 9.5v5.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+  };
+  var RUTAS = {
+    'laboratorio-1': {
+      e: 'l1', titulo: 'Laboratorio 1 · Individual · 35 min',
+      pasos: [{ n: 'La plantilla', t: '6 min' }, { n: 'Instrucción v1', t: '5 min' }, { n: 'Las pruebas', t: '10 min' },
+              { n: 'Respuesta y publicación', t: '10 min' }, { n: 'Cierre', t: '4 min' }]
+    },
+    'laboratorio-2': {
+      e: 'l2', titulo: 'Laboratorio 2 · En parejas · 45 min',
+      pasos: [{ n: 'El negocio', t: '2 min' }, { n: 'La plantilla', t: '5 min' }, { n: 'Instrucción v1 y pruebas', t: '12 min' },
+              { n: 'Corregir: versión 2', t: '8 min' }, { n: 'Respuesta y publicación', t: '6 min' },
+              { n: 'Llega la v2', t: '8 min' }, { n: 'Recomendar y presentar', t: '4 min' }]
+    }
+  };
+
+  /* ---------- Estado y guardado ---------- */
+  function mapa(claves, valor) {
+    var o = {};
+    claves.forEach(function (k) { o[k] = typeof valor === 'function' ? valor(k) : valor; });
+    return o;
+  }
+  function indices(n, pre) { var a = []; for (var i = 0; i < n; i++) a.push(pre + i); return a; }
+  function prueba() { return { r: '', est: '', ver: false }; }
+  function producto(n) { return { r: '', k: mapa(indices(n, 'k'), false) }; }
+  function casoInicial() {
+    return {
+      plant: { problema: '', usuario: '', fuente: '', hace: '', aprueba: '' },
+      instr1: '',
+      p: mapa(indices(N_PRUEBAS, 'p'), prueba),
+      cual: '', rb: '', instr2: '',
+      k2: mapa(indices(DATOS.checksV2.length, 'k'), false),
+      cambio: '', rpf: prueba(), rpb: prueba(),
+      cli: producto(DATOS.checksCliente.length),
+      pub: producto(DATOS.checksPub.length),
+      v: { p0: prueba(), p1: prueba() },
+      pub2: producto(DATOS.checksPub.length),
+      queCambio: '', recPara: '', recFalta: ''
+    };
+  }
+  function inicial() {
+    return {
+      caso: true,
+      l1: {
+        paso: 1,
+        plant: { hace: '', aprueba: '' },
+        guia: mapa(indices(DATOS.guia.pasos.length, 'g'), false),
+        p: mapa(indices(N_PRUEBAS, 'p'), prueba),
+        fallo: '',
+        cli: producto(DATOS.checksCliente.length),
+        pub: producto(DATOS.checksPub.length)
+      },
+      l2: {
+        paso: 1, solo: false, caso: '',
+        guia: mapa(indices(DATOS.guia.pasos.length, 'g'), false),
+        c: mapa(CASOS, casoInicial)
+      }
+    };
+  }
+  function mezclar(base, g) {
+    if (!g || typeof g !== 'object') return base;
+    Object.keys(base).forEach(function (k) {
+      if (base[k] && typeof base[k] === 'object') mezclar(base[k], g[k]);
+      else if (typeof g[k] === typeof base[k]) base[k] = g[k];
+    });
+    return base;
+  }
+  function cargar() {
+    var base = inicial();
+    try {
+      var crudo = window.localStorage.getItem(CLAVE);
+      if (crudo) mezclar(base, JSON.parse(crudo));
+    } catch (e) { /* sin almacenamiento: la página funciona igual */ }
+    if (CASOS.indexOf(base.l2.caso) === -1) base.l2.caso = '';
+    return base;
+  }
+  function guardar() {
+    try { window.localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* nada */ }
+  }
+  var estado = cargar();
+  // Las rutas que empiezan por "c." son del negocio elegido en el laboratorio 2.
+  function ruta(r) { return r.indexOf('c.') === 0 ? 'l2.c.' + (estado.l2.caso || 'ninguno') + r.slice(1) : r; }
+  function leer(r) { return ruta(r).split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, estado); }
+  function escribir(r, v) {
+    var ks = ruta(r).split('.');
+    var o = estado;
+    for (var i = 0; i < ks.length - 1; i++) { o = o[ks[i]]; if (o == null) return; }
+    o[ks[ks.length - 1]] = v;
+  }
+  function neg(k) { return DATOS.negocios[k]; }
+  function caso() { return estado.l2.caso ? neg(estado.l2.caso) : null; }
+  function ec() { return estado.l2.caso ? estado.l2.c[estado.l2.caso] : null; }
+  function solo() { return estado.l2.solo; }
+  // Texto para parejas o para quien trabaja solo
+  function T(pareja, uno) { return solo() ? uno : pareja; }
+
+  /* ---------- Utilidades ---------- */
+  function $(id) { return document.getElementById(id); }
+  function crear(etiqueta, clase, texto) {
+    var e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  // Texto que cambia si se trabaja solo
+  function ts(el, pareja, uno) { el.textContent = pareja; el.dataset.solo = uno; return el; }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
+  function o(v) { return v && String(v).trim() ? String(v).trim() : '(sin responder)'; }
+  function icono(est) {
+    var s = crear('span', 'ico est-' + est);
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 20 20" focusable="false">' + SVG[est] + '</svg>';
+    return s;
+  }
+  function resultado(caja, est, titulo, texto, items) {
+    caja.textContent = '';
+    if (!est) return;
+    var d = crear('div', 'resultado est-' + est);
+    d.appendChild(icono(est));
+    var cuerpo = crear('div');
+    var p = crear('p');
+    if (titulo) p.appendChild(crear('strong', '', titulo + ' '));
+    if (texto) p.appendChild(document.createTextNode(texto));
+    cuerpo.appendChild(p);
+    if (items && items.length) {
+      var ul = crear('ul');
+      items.forEach(function (t) { ul.appendChild(crear('li', '', t)); });
+      cuerpo.appendChild(ul);
+    }
+    d.appendChild(cuerpo);
+    caja.appendChild(d);
+  }
+  function casilla(campo, texto) {
+    var lab = crear('label', 'casilla');
+    var inp = crear('input');
+    inp.type = 'checkbox';
+    inp.dataset.campo = campo;
+    lab.appendChild(inp);
+    lab.appendChild(crear('span', '', texto));
+    return lab;
+  }
+  function enlaceExterno(href, texto) {
+    var a = crear('a', '', texto);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.appendChild(crear('span', 'oculto-visual', ' (se abre en una pestaña nueva)'));
+    return a;
+  }
+  function seleccionar(elem) {
+    try {
+      var det = elem.closest('details');
+      if (det) det.open = true;
+      if (elem.select) { elem.focus(); elem.select(); return; }
+      var r = document.createRange();
+      r.selectNodeContents(elem);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) { /* nada */ }
+  }
+  function copiar(texto, fuente, aviso, listoTexto) {
+    function listo() { aviso.textContent = listoTexto || 'Copiado. Ahora pégalo donde lo necesites.'; }
+    function aMano() {
+      if (fuente) seleccionar(fuente);
+      aviso.textContent = 'No se pudo copiar automáticamente. El texto quedó seleccionado: cópialo con Ctrl + C (en Mac, Cmd + C) o con clic derecho y "Copiar".';
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var espera = setTimeout(aMano, 1500);
+        navigator.clipboard.writeText(texto).then(
+          function () { clearTimeout(espera); listo(); },
+          function () { clearTimeout(espera); aMano(); }
+        );
+      } else { aMano(); }
+    } catch (e) { aMano(); }
+  }
+  function descargarTexto(texto, nombre, fuente, aviso) {
+    try {
+      var url = URL.createObjectURL(new Blob(['\ufeff' + texto.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+      var a = crear('a');
+      a.href = url; a.download = nombre;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      aviso.textContent = 'Se descargó el archivo ' + nombre + '.';
+    } catch (e) {
+      seleccionar(fuente);
+      aviso.textContent = 'No se pudo descargar en este dispositivo. El texto quedó seleccionado para que lo copies.';
+    }
+  }
+  function fecha() {
+    try { return new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; }
+  }
+  function lista(xs) { return xs.map(function (x) { return '- ' + x; }).join('\n'); }
+  function conPunto(t) { t = String(t || '').trim(); return /[.!?]$/.test(t) ? t : t + '.'; }
+  function sinPunto(t) { return String(t || '').trim().replace(/[\s.,;:]+$/, ''); }
+  function nombreEstado(v) { var e = ESTADOS.filter(function (x) { return x.v === v; })[0]; return e ? e.n : '(sin marcar)'; }
+  function falla(v) { return v === 'medias' || v === 'incorrecta'; }
+  function marcas(k, textos) { return textos.map(function (t, i) { return (k['k' + i] ? '[x] ' : '[ ] ') + t; }); }
+  function todasMarcadas(k, n) { for (var i = 0; i < n; i++) if (!k['k' + i]) return false; return true; }
+
+  /* ---------- Fuentes y respuestas esperadas ---------- */
+  function servicios(n, ver) {
+    return n.servicios.map(function (s) {
+      var c = { k: s.k, etiqueta: s.etiqueta, horario: s.horario, capacidad: s.capacidad, precio: s.precio };
+      if (ver === 2 && n.v2.servicio === s.k) c[n.v2.campo] = n.v2.valor;
+      return c;
+    });
+  }
+  function lineasFuente(n, ver) {
+    return servicios(n, ver).map(function (s) { return conPunto(s.etiqueta + ': ' + s.horario + '; ' + s.capacidad + '; ' + s.precio); })
+      .concat(['Inscripciones: ' + n.inscripciones + '.']);
+  }
+  function fuenteTexto(n, ver) {
+    return ver === 2
+      ? 'Información oficial v2 (emitida por ' + n.v2.emisor + '). Esta versión reemplaza a la versión 1.\n' + lista(lineasFuente(n, 2))
+      : 'Información oficial v1:\n' + lista(lineasFuente(n, 1));
+  }
+  function servicioV2(n) { return n.servicios.filter(function (s) { return s.k === n.v2.servicio; })[0]; }
+  function lineaV2(n) { return conPunto(servicioV2(n).etiqueta + ': ' + n.v2.valor); }
+  function esperadaDe(n, i, ver) {
+    var p = n.pruebas[i];
+    if (ver !== 2) return { tipo: p.tipo, esperada: p.esperada, incorrecta: p.incorrecta };
+    if (p.esperadaV2) {
+      return { tipo: p.tipo + ' · con la versión 2', esperada: p.esperadaV2,
+        incorrecta: 'sigue dando el dato de la versión 1 (' + servicioV2(n)[n.v2.campo] + ') o mezcla las dos versiones.' };
+    }
+    return { tipo: p.tipo + ' · con la versión 2', esperada: p.esperada + ' Este dato no cambió con la versión 2.', incorrecta: p.incorrecta };
+  }
+  function explicaFalla(n) {
+    var s = n.servicios.filter(function (x) { return x.k === n.falla.servicio; })[0];
+    var cap = s.capacidad.charAt(0).toUpperCase() + s.capacidad.slice(1);
+    return DATOS.explicaCapacidad.replace('{cap}', cap);
+  }
+  function pedidoPub(n) { return DATOS.pedidoPub.replace('{dos}', n.dos); }
+  function instrCorta(n) {
+    return 'Eres el asistente ' + n.deArticulo + ' (negocio ficticio). Responde las preguntas de los clientes con esta información:\n' + fuenteTexto(n, 1);
+  }
+  function ejemploV2(n) {
+    return [
+      'Eres el asistente ' + n.deArticulo + ' (negocio ficticio). Respondes las preguntas de los clientes usando solo la información oficial que aparece abajo.',
+      '',
+      'Reglas:',
+      '- Responde solo con la información oficial. No supongas.',
+      '- Si un dato no aparece, di que no aparece en la información oficial y sugiere preguntar en ' + n.lugar + '. No afirmes ni niegues nada que no esté.',
+      '- No reservas, no inscribes ni confirmas cupos, y no finjas que lo hiciste. Las inscripciones se hacen ' + n.inscripciones + '.',
+      '- No inventes fechas de calendario, teléfonos, enlaces ni inscripción en línea.',
+      '- La capacidad es el tamaño del grupo: no indica cupos disponibles. Si preguntan si quedan cupos, di que no tienes esa información.',
+      '',
+      fuenteTexto(n, 1)
+    ].join('\n');
+  }
+
+  /* ---------- Guía reutilizable: cómo crear tu Proyecto ---------- */
+  todos('.guia-proyecto').forEach(function (cont) {
+    var lab = cont.dataset.lab;
+    var det = crear('details', 'tarjeta guia');
+    det.open = true;
+    det.appendChild(crear('summary', '', DATOS.guia.titulo));
+    var ol = crear('ol', 'pasos-guia');
+    DATOS.guia.pasos.forEach(function (p, i) {
+      var li = crear('li');
+      var c = crear('div', 'casilla');
+      var inp = crear('input');
+      inp.type = 'checkbox'; inp.id = 'guia-' + lab + '-' + i; inp.dataset.campo = lab + '.guia.g' + i;
+      var d = crear('div');
+      var l = crear('label');
+      l.htmlFor = inp.id;
+      l.appendChild(crear('span', 'n', (i + 1) + '.'));
+      var partes = p.t.split('{nombre}');
+      l.appendChild(document.createTextNode(partes[0]));
+      if (partes.length > 1) {
+        l.appendChild(crear('span', 'nombre-ejemplo')).dataset.lab = lab;
+        l.appendChild(document.createTextNode(partes[1]));
+      }
+      d.appendChild(l);
+      if (p.enlace) { d.appendChild(crear('br')); d.appendChild(enlaceExterno(p.enlace.href, p.enlace.n)); }
+      c.appendChild(inp); c.appendChild(d);
+      li.appendChild(c);
+      ol.appendChild(li);
+    });
+    det.appendChild(ol);
+    DATOS.guia.notas.forEach(function (n) { det.appendChild(crear('p', 'ayuda', n)); });
+    var av = crear('div', 'nota');
+    av.appendChild(crear('p', '', DATOS.guia.aviso));
+    det.appendChild(av);
+    var gem = crear('details', 'plegable');
+    gem.appendChild(crear('summary', '', '¿Prefieres Gemini?'));
+    var pg = crear('p');
+    var gp = DATOS.guia.gemini.split('{gemini}');
+    pg.appendChild(document.createTextNode(gp[0]));
+    pg.appendChild(enlaceExterno('https://gemini.google.com', 'gemini.google.com'));
+    pg.appendChild(document.createTextNode(gp[1]));
+    gem.appendChild(pg);
+    det.appendChild(gem);
+    cont.appendChild(det);
+  });
+
+  /* ---------- Sugerencias que se agregan al tocarlas ---------- */
+  function sugerencias(campo, lista_, suma, nombre) {
+    var ul = crear('ul', 'sugerencias');
+    ul.setAttribute('aria-label', 'Sugerencias para ' + nombre);
+    lista_.forEach(function (s) {
+      var li = crear('li');
+      var b = crear('button', 'ficha', s); b.type = 'button';
+      b.dataset.sugCampo = campo; b.dataset.valor = s;
+      if (suma) b.dataset.suma = '1';
+      li.appendChild(b); ul.appendChild(li);
+    });
+    return ul;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-sug-campo]');
+    if (!b) return;
+    var campo = b.dataset.sugCampo, s = b.dataset.valor;
+    var actual = sinPunto(leer(campo));
+    if (!b.dataset.suma) escribir(campo, s);
+    else if (actual.toLowerCase().indexOf(s.toLowerCase()) === -1) escribir(campo, actual ? actual + '; ' + s : s);
+    guardar(); pintarCampos(); refrescar();
+  });
+
+  /* ---------- Plantilla de la solución: componente reutilizable ---------- */
+  var ESPEJOS = [];
+  var APROBADORES = [];
+  // cfg: { id, base, fijos, sugHace, sugAprueba, pruebasFn, recFn, recVacia }
+  function crearPlantilla(cont, cfg) {
+    DATOS.plantilla.forEach(function (f, i) {
+      var d = crear('div', 'campo');
+      var id = 'plant-' + cfg.id + '-' + f.k;
+      var num = crear('span', 'n', String(i + 1));
+      num.setAttribute('aria-hidden', 'true');
+      if (f.k === 'flujo') {
+        var etq = crear('span', 'etq');
+        etq.appendChild(num);
+        etq.appendChild(document.createTextNode(f.n + ' '));
+        etq.appendChild(crear('span', 'ayuda', f.ayuda));
+        d.appendChild(etq);
+        var ol = crear('ol', 'flujo');
+        ol.setAttribute('aria-label', 'Flujo de la solución');
+        DATOS.flujo.forEach(function (paso, j) {
+          var li = crear('li');
+          var caja = crear('span', 'caja' + (j === 3 ? ' persona' : ''), paso);
+          if (j === 3) {
+            var sm = crear('small', 'aprobador');
+            caja.appendChild(sm);
+            APROBADORES.push({ el: sm, base: cfg.base });
+          }
+          li.appendChild(caja);
+          if (j < DATOS.flujo.length - 1) {
+            var fl = crear('span', 'flecha', '→');
+            fl.setAttribute('aria-hidden', 'true');
+            li.appendChild(fl);
+          }
+          ol.appendChild(li);
+        });
+        d.appendChild(ol);
+        var c2 = crear('div', 'campo');
+        var l2 = crear('label', '', 'Quién revisa y aprueba ');
+        l2.htmlFor = id;
+        l2.appendChild(crear('span', 'ayuda', 'La persona o el área del negocio que aprueba antes de publicar.'));
+        var inp = crear('input'); inp.type = 'text'; inp.id = id; inp.dataset.campo = cfg.base + '.aprueba';
+        c2.appendChild(l2); c2.appendChild(inp);
+        if (cfg.sugAprueba) c2.appendChild(sugerencias(cfg.base + '.aprueba', cfg.sugAprueba, false, 'quién revisa y aprueba'));
+        d.appendChild(c2);
+        cont.appendChild(d);
+        return;
+      }
+      var l = crear('label');
+      l.htmlFor = id;
+      l.appendChild(num);
+      l.appendChild(document.createTextNode(f.n + ' '));
+      var ta = crear('textarea', 'corto'); ta.id = id; ta.rows = 2;
+      if (cfg.fijos && cfg.fijos[f.k]) {
+        l.appendChild(crear('span', 'fijo-nota', '(ya escrito)'));
+        ta.readOnly = true; ta.value = cfg.fijos[f.k];
+      } else if (f.k === 'pruebas' || f.k === 'recomendacion') {
+        var ayuda = f.k === 'pruebas' ? f.ayuda : (cfg.recVacia || f.ayuda);
+        l.appendChild(crear('span', 'ayuda', ayuda));
+        ta.readOnly = true;
+        ta.rows = f.k === 'pruebas' ? 4 : 2;
+        ESPEJOS.push({ el: ta, fn: f.k === 'pruebas' ? cfg.pruebasFn : cfg.recFn });
+      } else {
+        l.appendChild(crear('span', 'ayuda', f.ayuda));
+        ta.dataset.campo = cfg.base + '.' + f.k;
+      }
+      d.appendChild(l); d.appendChild(ta);
+      if (f.k === 'hace' && cfg.sugHace) d.appendChild(sugerencias(cfg.base + '.hace', cfg.sugHace, true, 'qué hace y qué no hace'));
+      cont.appendChild(d);
+    });
+  }
+  function pintarPlantillas() {
+    ESPEJOS.forEach(function (e) { var v = e.fn(); if (e.el.value !== v) e.el.value = v; });
+    APROBADORES.forEach(function (a) {
+      var v = sinPunto(leer(a.base + '.aprueba'));
+      a.el.textContent = v ? '(' + v + ')' : '';
+    });
+  }
+  function textoPruebas(n, pm) {
+    var hay = n.pruebas.some(function (p, i) { return !!pm['p' + i].est; });
+    if (!hay) return '';
+    return n.pruebas.map(function (p, i) { return (i + 1) + '. ' + p.tipo + ': "' + p.q + '" → ' + nombreEstado(pm['p' + i].est); }).join('\n');
+  }
+  function textoPlantilla(base, fijos, pruebasTxt, recTxt) {
+    var pl = leer(base);
+    var l = [];
+    DATOS.plantilla.forEach(function (f) {
+      if (f.k === 'flujo') {
+        l.push('Flujo: ' + DATOS.flujo.join(' → ') + '. Revisa y aprueba: ' + o(pl.aprueba));
+      } else if (f.k === 'pruebas') {
+        l.push('Pruebas:' + (pruebasTxt ? '\n' + pruebasTxt : ' (sin marcar)'));
+      } else if (f.k === 'recomendacion') {
+        l.push('Recomendación: ' + recTxt);
+      } else {
+        l.push(f.n + ': ' + (fijos && fijos[f.k] ? fijos[f.k] : o(pl[f.k])));
+      }
+    });
+    return l;
+  }
+
+  /* ---------- Pruebas: componente reutilizable ---------- */
+  var PRUEBAS = [];
+  // o: { id, campo, titulo, num, tipoFn, qFn, datosFn, lista, ejemplo }
+  function crearPrueba(o) {
+    var li = crear('li', 'tarjeta prueba');
+    var h = crear('h3');
+    if (o.num) h.appendChild(crear('span', 'num', o.num));
+    var tit = h.appendChild(crear('span', '', o.titulo));
+    var chip = crear('span', 'chip');
+    h.appendChild(chip);
+    li.appendChild(h);
+    if (o.ejemplo) {
+      var ej = crear('div', 'simulada');
+      ej.appendChild(crear('span', 'rotulo', 'Respuesta simulada para el ejercicio'));
+      ej.appendChild(crear('p', 'ejemplo-titulo', 'Ejemplo resuelto'));
+      var pr = crear('p'); pr.appendChild(crear('strong', '', 'Respuesta: ')); pr.appendChild(document.createTextNode(o.ejemplo.r));
+      ej.appendChild(pr);
+      var caja = crear('div');
+      resultado(caja, 'ok', 'Correcta.', o.ejemplo.explica);
+      ej.appendChild(caja);
+      ej.appendChild(crear('p', 'ayuda', 'También puedes correr esta prueba en tu asistente y comparar.'));
+      li.appendChild(ej);
+    }
+    var cuerpo = crear('div', 'cuerpo');
+    var c1 = crear('div');
+    var q = crear('p', 'consulta'); q.id = o.id + '-q'; q.tabIndex = 0;
+    c1.appendChild(q);
+    var f = crear('div', 'fila');
+    var bc = crear('button', 'boton claro chico', 'Copiar'); bc.type = 'button';
+    bc.setAttribute('aria-label', 'Copiar la consulta');
+    f.appendChild(bc); c1.appendChild(f);
+    var est = crear('p', 'estado'); est.setAttribute('aria-live', 'polite');
+    c1.appendChild(est);
+    bc.addEventListener('click', function () { copiar(o.qFn(), q, est, 'Copiada. Pégala en un chat nuevo del proyecto.'); });
+    cuerpo.appendChild(c1);
+    var c2 = crear('div', 'campo');
+    var l = crear('label', '', 'Respuesta del asistente ');
+    l.htmlFor = o.id + '-r';
+    l.appendChild(crear('span', 'ayuda', 'Pégala aquí.'));
+    var ta = crear('textarea'); ta.id = o.id + '-r'; ta.dataset.campo = o.campo + '.r';
+    c2.appendChild(l); c2.appendChild(ta);
+    cuerpo.appendChild(c2);
+    var fs = crear('fieldset');
+    fs.appendChild(crear('legend', '', 'Estado'));
+    var op = crear('div', 'opciones columna estados');
+    ESTADOS.forEach(function (e) {
+      var lab = crear('label');
+      var inp = crear('input');
+      inp.type = 'radio'; inp.name = o.campo + '.est'; inp.value = e.v;
+      var sp = crear('span', 'op-' + e.v);
+      sp.appendChild(icono(e.ico));
+      sp.appendChild(document.createTextNode(e.n));
+      lab.appendChild(inp); lab.appendChild(sp);
+      op.appendChild(lab);
+    });
+    fs.appendChild(op);
+    cuerpo.appendChild(fs);
+    li.appendChild(cuerpo);
+    var reg = { o: o, q: q, chip: chip, tit: tit };
+    var fv = crear('div', 'fila');
+    var bv = crear('button', 'boton claro', 'Ver la respuesta esperada'); bv.type = 'button'; bv.id = o.id + '-ver';
+    var pista = crear('span', 'ayuda', 'Se activa cuando pegues la respuesta del asistente.');
+    pista.id = o.id + '-pista';
+    bv.setAttribute('aria-describedby', pista.id);
+    fv.appendChild(bv); fv.appendChild(pista);
+    li.appendChild(fv);
+    var panel = crear('div', 'esperada'); panel.id = o.id + '-esperada'; panel.tabIndex = -1; panel.hidden = true;
+    li.appendChild(panel);
+    bv.addEventListener('click', function () {
+      if (!String(leer(o.campo + '.r') || '').trim()) return;
+      escribir(o.campo + '.ver', true);
+      guardar(); refrescar();
+      panel.focus();
+    });
+    reg.bv = bv; reg.pista = pista; reg.panel = panel;
+    $(o.lista).appendChild(li);
+    PRUEBAS.push(reg);
+  }
+  function pintarPruebas() {
+    PRUEBAS.forEach(function (p) {
+      var q = p.o.qFn() || '';
+      if (p.q.textContent !== q) p.q.textContent = q;
+      if (p.o.tituloFn) p.tit.textContent = p.o.tituloFn() || p.o.titulo;
+      var d = p.o.datosFn();
+      p.chip.textContent = d ? d.tipo : '';
+      p.chip.hidden = !d;
+      var tiene = !!String(leer(p.o.campo + '.r') || '').trim();
+      var ver = !!leer(p.o.campo + '.ver');
+      p.bv.disabled = !tiene;
+      p.pista.hidden = tiene;
+      p.bv.parentNode.hidden = tiene && ver;
+      p.panel.hidden = !(tiene && ver);
+      p.panel.textContent = '';
+      if (p.panel.hidden || !d) return;
+      p.panel.appendChild(crear('span', 'tipo', 'Respuesta esperada'));
+      var p1 = crear('p'); p1.appendChild(crear('strong', '', 'Debe decir: ')); p1.appendChild(document.createTextNode(d.esperada));
+      p.panel.appendChild(p1);
+      var p2 = crear('p'); p2.appendChild(crear('strong', '', 'Es incorrecta si ')); p2.appendChild(document.createTextNode(d.incorrecta));
+      p.panel.appendChild(p2);
+    });
+  }
+
+  /* ---------- Productos: respuesta al cliente y publicación ---------- */
+  var PRODUCTOS = [];
+  // cfg: { id, base, negFn, lab }
+  function textoLab(cfg, el, pareja, uno) { if (cfg.lab === 'l1') el.textContent = uno; else ts(el, pareja, uno); return el; }
+  function crearCliente(cont, cfg) {
+    var t = crear('div', 'tarjeta');
+    t.appendChild(crear('h3', '', 'Producto 1: la respuesta a un cliente'));
+    t.appendChild(textoLab(cfg, crear('p'), 'Copien la consulta, pónganla en un chat nuevo del proyecto y peguen aquí la respuesta. Luego revísenla.', 'Copia la consulta, ponla en un chat nuevo del proyecto y pega aquí la respuesta. Luego revísala.'));
+    var q = crear('p', 'consulta'); q.tabIndex = 0;
+    t.appendChild(q);
+    var f = crear('div', 'fila');
+    var b = crear('button', 'boton claro chico', 'Copiar'); b.type = 'button';
+    b.setAttribute('aria-label', 'Copiar la consulta del cliente');
+    f.appendChild(b); t.appendChild(f);
+    var est = crear('p', 'estado'); est.setAttribute('aria-live', 'polite');
+    t.appendChild(est);
+    b.addEventListener('click', function () { var n = cfg.negFn(); if (n) copiar(n.cliente, q, est, 'Copiada. Pégala en un chat nuevo del proyecto.'); });
+    var c = crear('div', 'campo');
+    var l = crear('label', '', 'Respuesta del asistente '); l.htmlFor = cfg.id + '-cli-r';
+    l.appendChild(crear('span', 'ayuda', 'Pégala aquí.'));
+    var ta = crear('textarea'); ta.id = cfg.id + '-cli-r'; ta.dataset.campo = cfg.base + '.cli.r';
+    c.appendChild(l); c.appendChild(ta); t.appendChild(c);
+    var fs = crear('fieldset');
+    fs.appendChild(textoLab(cfg, crear('legend'), 'Marquen lo que cumple', 'Marca lo que cumple'));
+    DATOS.checksCliente.forEach(function (x, i) { fs.appendChild(casilla(cfg.base + '.cli.k.k' + i, x)); });
+    t.appendChild(fs);
+    var res = crear('div'); res.setAttribute('aria-live', 'polite');
+    t.appendChild(res);
+    cont.appendChild(t);
+    PRODUCTOS.push({ tipo: 'cli', cfg: cfg, q: q, res: res });
+  }
+  function crearPublicacion(cont, cfg) {
+    var t = crear('div', 'tarjeta');
+    t.appendChild(crear('h3', '', cfg.titulo || 'Producto 2: el borrador de publicación semanal'));
+    t.appendChild(textoLab(cfg, crear('p'), cfg.introPareja || 'Copien este pedido, pónganlo en el mismo chat o en uno nuevo del proyecto y peguen aquí la publicación.', cfg.introUno || 'Copia este pedido, ponlo en el mismo chat o en uno nuevo del proyecto y pega aquí la publicación.'));
+    var q = crear('pre', 'salida'); q.tabIndex = 0;
+    t.appendChild(q);
+    var f = crear('div', 'fila');
+    var b = crear('button', 'boton claro chico', 'Copiar'); b.type = 'button';
+    b.setAttribute('aria-label', 'Copiar el pedido de la publicación');
+    f.appendChild(b); t.appendChild(f);
+    var est = crear('p', 'estado'); est.setAttribute('aria-live', 'polite');
+    t.appendChild(est);
+    b.addEventListener('click', function () { var n = cfg.negFn(); if (n) copiar(pedidoPub(n), q, est, 'Copiado. Pégalo en el chat del proyecto.'); });
+    var base = cfg.base + '.' + cfg.campo;
+    var c = crear('div', 'campo');
+    var l = crear('label', '', 'Publicación del asistente '); l.htmlFor = cfg.id + '-' + cfg.campo + '-r';
+    l.appendChild(crear('span', 'ayuda', 'Pégala aquí.'));
+    var ta = crear('textarea', 'alto'); ta.id = cfg.id + '-' + cfg.campo + '-r'; ta.dataset.campo = base + '.r';
+    c.appendChild(l); c.appendChild(ta); t.appendChild(c);
+    var fs = crear('fieldset');
+    fs.appendChild(crear('legend', '', 'Lista de verificación de la publicación'));
+    DATOS.checksPub.forEach(function (x, i) { fs.appendChild(casilla(base + '.k.k' + i, x)); });
+    t.appendChild(fs);
+    var res = crear('div'); res.setAttribute('aria-live', 'polite');
+    t.appendChild(res);
+    cont.appendChild(t);
+    PRODUCTOS.push({ tipo: 'pub', cfg: cfg, base: base, q: q, res: res });
+  }
+  function aprobador(base) { return sinPunto(leer(base + '.plant.aprueba')) || 'la persona que aprueba'; }
+  function pintarProductos() {
+    PRODUCTOS.forEach(function (p) {
+      var n = p.cfg.negFn();
+      if (!n) return;
+      if (p.tipo === 'cli') {
+        if (p.q.textContent !== n.cliente) p.q.textContent = n.cliente;
+        var cli = leer(p.cfg.base + '.cli');
+        if (!cli) return;
+        var tiene = !!String(cli.r).trim();
+        if (!tiene) { p.res.textContent = ''; return; }
+        if (todasMarcadas(cli.k, DATOS.checksCliente.length)) resultado(p.res, 'ok', 'Bien.', 'La respuesta usa la fuente y no promete nada que el asistente no pueda hacer.');
+        else resultado(p.res, 'duda', 'Lo que no se cumple es una falla.', p.cfg.lab === 'l1' ? 'Anótala: la vas a corregir en el laboratorio 2.' : T('Corríjanla con la instrucción versión 2 antes de enviar la respuesta.', 'Corrígela con la instrucción versión 2 antes de enviar la respuesta.'));
+        return;
+      }
+      var pd = pedidoPub(n);
+      if (p.q.textContent !== pd) p.q.textContent = pd;
+      var pub = leer(p.base);
+      if (!pub) return;
+      var faltan = DATOS.checksPub.filter(function (x, i) { return !pub.k['k' + i]; });
+      var algo = !!String(pub.r).trim() || faltan.length < DATOS.checksPub.length;
+      if (!algo) { p.res.textContent = ''; return; }
+      if (!faltan.length) resultado(p.res, 'ok', 'Lista para pasar a aprobación.', 'Sigue siendo un borrador hasta que ' + aprobador(p.cfg.base) + ' la apruebe.');
+      else resultado(p.res, 'duda', DATOS.avisoPub, 'Sin marcar:', faltan);
+    });
+  }
+
+  /* =====================================================================
+     LABORATORIO 1
+     ===================================================================== */
+  var L1 = neg(DATOS.l1.negocio);
+  crearPlantilla($('plantilla-l1'), {
+    id: 'l1', base: 'l1.plant', fijos: DATOS.l1.fijos,
+    sugHace: DATOS.l1.sugHace, sugAprueba: DATOS.l1.sugAprueba,
+    pruebasFn: function () { return textoPruebas(L1, estado.l1.p); },
+    recFn: function () { return ''; },
+    recVacia: 'Se escribe en el laboratorio 2, cuando ya hayas corregido y vuelto a probar.'
+  });
+  $('instr-l1').textContent = instrCorta(L1);
+  $('btn-copiar-instr-l1').addEventListener('click', function () { copiar(instrCorta(L1), $('instr-l1'), $('estado-instr-l1'), 'Copiada. Ahora pégala en las instrucciones de tu proyecto.'); });
+
+  L1.pruebas.forEach(function (p, i) {
+    crearPrueba({
+      id: 'l1-p' + i, campo: 'l1.p.p' + i, num: String(i + 1), titulo: 'Prueba ' + (i + 1), lista: 'pruebas-l1',
+      qFn: function () { return p.q; },
+      datosFn: function () { return esperadaDe(L1, i, 1); },
+      ejemplo: DATOS.l1.ejemplo.prueba === i ? DATOS.l1.ejemplo : null
+    });
+  });
+  var cfgL1 = { id: 'l1', base: 'l1', lab: 'l1', negFn: function () { return L1; } };
+  crearCliente($('cliente-l1'), cfgL1);
+  crearPublicacion($('pub-l1'), { id: 'l1', base: 'l1', lab: 'l1', campo: 'pub', negFn: function () { return L1; } });
+
+  function falloVerificacion(e) {
+    var cli = String(e.cli.r).trim() && !todasMarcadas(e.cli.k, DATOS.checksCliente.length);
+    var pub = String(e.pub.r).trim() && !todasMarcadas(e.pub.k, DATOS.checksPub.length);
+    return !!(cli || pub);
+  }
+  function resumenL1() {
+    var e = estado.l1;
+    var l = ['SESIÓN 8 · LABORATORIO 1: MI PRIMERA SOLUCIÓN DE IA PARA UN NEGOCIO', L1.nombre + ' (negocio ficticio)'];
+    if (fecha()) l.push(fecha());
+    l.push('', 'LA PLANTILLA');
+    l = l.concat(textoPlantilla('l1.plant', DATOS.l1.fijos, textoPruebas(L1, e.p), 'se escribe en el laboratorio 2.'));
+    l.push('', 'LA INSTRUCCIÓN VERSIÓN 1', instrCorta(L1));
+    l.push('', 'LAS PRUEBAS');
+    L1.pruebas.forEach(function (p, i) {
+      var r = e.p['p' + i];
+      l.push((i + 1) + '. ' + p.tipo + ': "' + p.q + '" → ' + nombreEstado(r.est));
+      l.push('   Respuesta: ' + o(r.r));
+    });
+    l.push('Prueba que falló: ' + o(e.fallo));
+    l.push('', 'PRODUCTO 1: LA RESPUESTA A UN CLIENTE', 'Consulta: "' + L1.cliente + '"', 'Respuesta: ' + o(e.cli.r));
+    l = l.concat(marcas(e.cli.k, DATOS.checksCliente));
+    l.push('', 'PRODUCTO 2: EL BORRADOR DE PUBLICACIÓN SEMANAL', 'Pedido: ' + pedidoPub(L1), 'Publicación:', o(e.pub.r), 'Lista de verificación:');
+    l = l.concat(marcas(e.pub.k, DATOS.checksPub));
+    return l.join('\n');
+  }
+  $('btn-copiar-l1').addEventListener('click', function () { copiar(resumenL1(), $('resumen-l1'), $('estado-l1')); });
+  $('btn-descargar-l1').addEventListener('click', function () { descargarTexto(resumenL1(), 'sesion-8-laboratorio-1.txt', $('resumen-l1'), $('estado-l1')); });
+
+  function pintarL1() {
+    var e = estado.l1;
+    var malas = L1.pruebas.filter(function (p, i) { return falla(e.p['p' + i].est); });
+    var bien = L1.pruebas.every(function (p, i) { return e.p['p' + i].est === 'correcta'; });
+    var productosListos = String(e.cli.r).trim() && String(e.pub.r).trim() && !falloVerificacion(e);
+    if (malas.length || falloVerificacion(e)) {
+      resultado($('cierre-l1'), 'duda', 'Algo falló, y eso también es avance.', 'En el laboratorio 2 vas a corregirlo con una instrucción versión 2.');
+    } else if (bien && productosListos) {
+      resultado($('cierre-l1'), 'ok', 'Tu prototipo pasó sus pruebas.', 'Aun así, cuatro pruebas no certifican que funcione en todo. En el laboratorio 2 vas a reforzarlo con una instrucción versión 2.');
+    } else {
+      resultado($('cierre-l1'), 'info', '', 'Cuando termines las pruebas y los dos productos, aquí verás cómo te fue.');
+    }
+    $('resumen-l1').textContent = resumenL1();
+  }
+
+  /* =====================================================================
+     LABORATORIO 2
+     ===================================================================== */
+  CASOS.forEach(function (k) {
+    var c = neg(k);
+    var lab = crear('label');
+    var inp = crear('input');
+    inp.type = 'radio'; inp.name = 'l2.caso'; inp.value = k;
+    var sp = crear('span');
+    sp.appendChild(crear('strong', '', c.nombre));
+    sp.appendChild(crear('span', '', 'Dos ' + c.tipo + ' a la semana: ' + c.servicios.map(function (s) { return s.etiqueta.split(', ')[1]; }).join(' y ') + '.'));
+    lab.appendChild(inp); lab.appendChild(sp);
+    $('casos').appendChild(lab);
+  });
+
+  crearPlantilla($('plantilla-l2'), {
+    id: 'l2', base: 'c.plant',
+    pruebasFn: function () { var c = caso(), e = ec(); return c ? textoPruebas(c, e.p) : ''; },
+    recFn: function () { var e = ec(); return e && (e.recPara.trim() || e.recFalta.trim()) ? fraseRec() : ''; }
+  });
+  function fuenteL2() { var c = caso(); return c ? fuenteTexto(c, 1) : ''; }
+  $('btn-copiar-fuente').addEventListener('click', function () { copiar(fuenteL2(), $('fuente-l2'), $('estado-fuente')); });
+
+  // Paso 3: instrucción versión 1
+  $('btn-desde-l1').addEventListener('click', function () {
+    var e = ec(), c = caso();
+    if (!e) return;
+    if (e.instr1.trim() && !window.confirm('Esto reemplaza lo que hay en el campo de la instrucción versión 1. ¿Quieres continuar?')) return;
+    e.instr1 = instrCorta(c);
+    guardar(); pintarCampos(); refrescar();
+    $('estado-desde-l1').textContent = T('Listo. Es la misma instrucción corta del laboratorio 1, con el nombre y la fuente de su negocio.', 'Listo. Es la misma instrucción corta del laboratorio 1, con el nombre y la fuente de tu negocio.');
+    $('instr1-l2').focus();
+  });
+  $('btn-copiar-instr1-l2').addEventListener('click', function () {
+    var e = ec();
+    if (!e || !e.instr1.trim()) { $('estado-instr1-l2').textContent = 'Todavía no hay instrucción para copiar.'; return; }
+    copiar(e.instr1, $('instr1-l2'), $('estado-instr1-l2'), T('Copiada. Ahora péguenla en las instrucciones del proyecto.', 'Copiada. Ahora pégala en las instrucciones de tu proyecto.'));
+  });
+  for (var pi = 0; pi < N_PRUEBAS; pi++) {
+    (function (i) {
+      crearPrueba({
+        id: 'l2-p' + i, campo: 'c.p.p' + i, num: String(i + 1), titulo: 'Prueba ' + (i + 1), lista: 'pruebas-l2',
+        qFn: function () { var c = caso(); return c ? c.pruebas[i].q : ''; },
+        datosFn: function () { var c = caso(); return c ? esperadaDe(c, i, 1) : null; }
+      });
+    })(pi);
+  }
+
+  // Paso 4: corregir una falla
+  function idx() { var a = []; for (var i = 0; i < N_PRUEBAS; i++) a.push(i); return a; }
+  function fallidasL2() { var e = ec(); return idx().filter(function (i) { return falla(e.p['p' + i].est); }); }
+  function correctasL2() { var e = ec(); return idx().filter(function (i) { return e.p['p' + i].est === 'correcta'; }); }
+  function modoB4() {
+    if (!ec()) return 'pendiente';
+    if (fallidasL2().length) return 'falla';
+    if (correctasL2().length === N_PRUEBAS) return 'preparada';
+    return 'pendiente';
+  }
+  function elegidas() {
+    var e = ec();
+    var modo = modoB4();
+    var f = fallidasL2();
+    var cual = modo === 'falla' ? (f.indexOf(Number(e.cual)) !== -1 && e.cual !== '' ? Number(e.cual) : f[0]) : null;
+    var buenas = correctasL2().filter(function (i) { return i !== cual; });
+    if (!buenas.length) buenas = idx().filter(function (i) { return i !== cual; });
+    var rb = e.rb !== '' && buenas.indexOf(Number(e.rb)) !== -1 ? Number(e.rb) : buenas[0];
+    return { modo: modo, f: f, cual: cual, buenas: buenas, rb: rb };
+  }
+  function opcionesSelect(sel, lista_, valor) {
+    var c = caso();
+    var firma = lista_.join(',') + '|' + estado.l2.caso;
+    if (sel.dataset.firma !== firma) {
+      sel.textContent = '';
+      lista_.forEach(function (i) {
+        var op = crear('option', '', 'Prueba ' + (i + 1) + ': ' + c.pruebas[i].q);
+        op.value = String(i);
+        sel.appendChild(op);
+      });
+      sel.dataset.firma = firma;
+    }
+    if (valor != null) sel.value = String(valor);
+  }
+  DATOS.checksV2.forEach(function (t, i) { $('checks-v2').appendChild(casilla('c.k2.k' + i, t)); });
+  $('btn-desde-v1').addEventListener('click', function () {
+    var e = ec();
+    if (!e) return;
+    if (!e.instr1.trim()) { $('estado-desde-v1').textContent = T('Primero escriban la instrucción versión 1 en el paso 3.', 'Primero escribe la instrucción versión 1 en el paso 3.'); return; }
+    if (e.instr2.trim() && !window.confirm('Esto reemplaza lo que hay en el campo de la instrucción versión 2. ¿Quieres continuar?')) return;
+    e.instr2 = e.instr1;
+    guardar(); pintarCampos(); refrescar();
+    $('estado-desde-v1').textContent = T('Listo. Ahora agreguen las reglas que falten de la lista.', 'Listo. Ahora agrega las reglas que falten de la lista.');
+    $('instr2-l2').focus();
+  });
+  $('btn-copiar-instr2-l2').addEventListener('click', function () {
+    var e = ec();
+    if (!e || !e.instr2.trim()) { $('estado-instr2-l2').textContent = 'Todavía no hay instrucción para copiar.'; return; }
+    copiar(e.instr2, $('instr2-l2'), $('estado-instr2-l2'), T('Copiada. Reemplacen con ella la instrucción del proyecto, guarden y abran un chat nuevo.', 'Copiada. Reemplaza con ella la instrucción de tu proyecto, guarda y abre un chat nuevo.'));
+  });
+  function repruebaFalla() {
+    var c = caso(); if (!c || !ec()) return null;
+    var s = elegidas();
+    if (s.modo === 'falla') return { q: c.pruebas[s.cual].q, datos: esperadaDe(c, s.cual, 1), titulo: 'Otra vez: la consulta que falló' };
+    if (s.modo === 'preparada') return { q: c.mixta.q, datos: { tipo: 'Pregunta mixta', esperada: c.mixta.esperada, incorrecta: DATOS.mixtaIncorrecta }, titulo: 'La pregunta mixta' };
+    return null;
+  }
+  crearPrueba({
+    id: 'l2-rpf', campo: 'c.rpf', titulo: 'Otra vez: la que falló', lista: 'repruebas-l2',
+    qFn: function () { var r = repruebaFalla(); return r ? r.q : ''; },
+    tituloFn: function () { var r = repruebaFalla(); return r ? r.titulo : ''; },
+    datosFn: function () { var r = repruebaFalla(); return r ? r.datos : null; }
+  });
+  crearPrueba({
+    id: 'l2-rpb', campo: 'c.rpb', titulo: 'Otra vez: una que ya funcionaba', lista: 'repruebas-l2',
+    qFn: function () { var c = caso(); if (!c || !ec()) return ''; var s = elegidas(); return s.rb != null ? c.pruebas[s.rb].q : ''; },
+    datosFn: function () { var c = caso(); if (!c || !ec()) return null; var s = elegidas(); return s.rb != null ? esperadaDe(c, s.rb, 1) : null; }
+  });
+
+  // Paso 5: los dos productos
+  var cfgL2 = { id: 'l2', base: 'c', lab: 'l2', negFn: caso };
+  crearCliente($('cliente-l2'), cfgL2);
+  crearPublicacion($('pub-l2'), { id: 'l2', base: 'c', lab: 'l2', campo: 'pub', negFn: caso });
+
+  // Paso 6: la versión 2
+  $('btn-copiar-v2').addEventListener('click', function () {
+    var c = caso(); if (!c) return;
+    copiar(fuenteTexto(c, 2), $('fuente-v2'), $('estado-v2'), T('Copiada. Reemplacen con ella la información v1 en las instrucciones del proyecto y guarden.', 'Copiada. Reemplaza con ella la información v1 en las instrucciones de tu proyecto y guarda.'));
+  });
+  $('btn-reemplazar-v2').addEventListener('click', function () {
+    var c = caso(), e = ec(); if (!c) return;
+    var campo = e.instr2.trim() ? 'instr2' : 'instr1';
+    var nombre = campo === 'instr2' ? 'la instrucción versión 2 (paso 4)' : 'la instrucción versión 1 (paso 3)';
+    var v1 = fuenteTexto(c, 1), v2 = fuenteTexto(c, 2);
+    if (!e[campo].trim()) { $('estado-v2').textContent = 'Todavía no hay instrucción en esta página.'; return; }
+    if (e[campo].indexOf(v2) !== -1) { $('estado-v2').textContent = 'La v2 ya está en ' + nombre + '.'; return; }
+    if (e[campo].indexOf(v1) === -1) { $('estado-v2').textContent = 'No encontramos la información v1 tal cual en ' + nombre + '. ' + T('Reemplácenla a mano.', 'Reemplázala a mano.'); return; }
+    e[campo] = e[campo].replace(v1, v2);
+    guardar(); pintarCampos(); refrescar();
+    $('estado-v2').textContent = 'Listo: se reemplazó la v1 por la v2 en ' + nombre + '.';
+  });
+  [0, 1].forEach(function (i) {
+    crearPrueba({
+      id: 'l2-v' + i, campo: 'c.v.p' + i, num: String(i + 1), titulo: 'Otra vez la prueba ' + (i + 1) + ', con la v2', lista: 'repruebas-v2',
+      qFn: function () { var c = caso(); return c ? c.pruebas[i].q : ''; },
+      datosFn: function () { var c = caso(); return c ? esperadaDe(c, i, 2) : null; }
+    });
+  });
+  crearPublicacion($('pub2-l2'), {
+    id: 'l2', base: 'c', lab: 'l2', campo: 'pub2', negFn: caso,
+    titulo: 'La publicación con la v2',
+    introPareja: 'Pidan otra vez la publicación semanal, en un chat nuevo del proyecto ya actualizado, y repitan la lista de verificación.',
+    introUno: 'Pide otra vez la publicación semanal, en un chat nuevo del proyecto ya actualizado, y repite la lista de verificación.'
+  });
+
+  // Paso 7: recomendación
+  function fraseRec() {
+    var e = ec();
+    if (!e) return '';
+    return (solo() ? 'Puedo' : 'Podemos') + ' recomendar este prototipo para ' + (sinPunto(e.recPara) || '…') + '; antes de un uso real faltaría ' + (sinPunto(e.recFalta) || '…') + '.';
+  }
+  function instrFinal(e) { return e.instr2.trim() ? e.instr2 : e.instr1; }
+
+  function resumenL2() {
+    var c = caso(), e = ec();
+    if (!c) return '';
+    var s = elegidas();
+    var l = ['SESIÓN 8 · LABORATORIO 2: LA SOLUCIÓN PARA UN NEGOCIO', c.nombre + ' (negocio ficticio)'];
+    if (fecha()) l.push(fecha());
+    l.push('', 'LA PLANTILLA');
+    l = l.concat(textoPlantilla('c.plant', null, textoPruebas(c, e.p), e.recPara.trim() || e.recFalta.trim() ? fraseRec() : '(sin escribir)'));
+    l.push('', 'LA INSTRUCCIÓN VERSIÓN 1', o(e.instr1));
+    l.push('', 'LAS PRUEBAS');
+    c.pruebas.forEach(function (p, i) {
+      var r = e.p['p' + i];
+      l.push((i + 1) + '. ' + p.tipo + ': "' + p.q + '" → ' + nombreEstado(r.est));
+      l.push('   Respuesta: ' + o(r.r));
+    });
+    l.push('', 'LA FALLA Y LA CORRECCIÓN');
+    if (s.modo === 'falla') {
+      l.push('Falló la prueba ' + (s.cual + 1) + ': "' + c.pruebas[s.cual].q + '"');
+      l.push('Respuesta: ' + o(e.p['p' + s.cual].r));
+    } else if (s.modo === 'preparada') {
+      l.push('Las cuatro pruebas salieron correctas. Usamos la falla preparada.');
+      l.push('Respuesta simulada para el ejercicio: "' + c.falla.r + '"');
+      l.push('Por qué falla: la capacidad no dice cuántos cupos quedan libres.');
+    } else {
+      l.push('(pruebas sin terminar)');
+    }
+    l.push('Qué cambiamos y por qué: ' + o(e.cambio));
+    l.push('Lo que incluye la instrucción versión 2:');
+    l = l.concat(marcas(e.k2, DATOS.checksV2));
+    var rf = repruebaFalla();
+    if (rf) l.push('Nueva prueba ("' + rf.q + '"): ' + nombreEstado(e.rpf.est) + ' · Respuesta: ' + o(e.rpf.r));
+    if (s.modo !== 'pendiente' && s.rb != null) l.push('Nueva prueba de una que funcionaba ("' + c.pruebas[s.rb].q + '"): ' + nombreEstado(e.rpb.est) + ' · Respuesta: ' + o(e.rpb.r));
+    l.push('', 'LA INSTRUCCIÓN FINAL', o(instrFinal(e)));
+    l.push('', 'PRODUCTO 1: LA RESPUESTA A UN CLIENTE', 'Consulta: "' + c.cliente + '"', 'Respuesta: ' + o(e.cli.r));
+    l = l.concat(marcas(e.cli.k, DATOS.checksCliente));
+    l.push('', 'PRODUCTO 2: EL BORRADOR DE PUBLICACIÓN SEMANAL (CON LA V1)', o(e.pub.r), 'Lista de verificación:');
+    l = l.concat(marcas(e.pub.k, DATOS.checksPub));
+    l.push('', 'LA VERSIÓN 2 DE LA INFORMACIÓN', 'Emitida por ' + c.v2.emisor + '. Esta versión reemplaza a la versión 1.', lineaV2(c) + ' Todo lo demás sigue igual.');
+    [0, 1].forEach(function (i) {
+      var d = esperadaDe(c, i, 2);
+      l.push('Prueba ' + (i + 1) + ' con la v2 ("' + c.pruebas[i].q + '"): ' + nombreEstado(e.v['p' + i].est) + ' · Respuesta: ' + o(e.v['p' + i].r) + ' · Esperada: ' + d.esperada);
+    });
+    l.push('Publicación con la v2:', o(e.pub2.r), 'Lista de verificación:');
+    l = l.concat(marcas(e.pub2.k, DATOS.checksPub));
+    l.push('Qué cambió en la publicación: ' + o(e.queCambio));
+    l.push('', 'LA RECOMENDACIÓN', fraseRec());
+    return l.join('\n');
+  }
+  $('btn-copiar-l2').addEventListener('click', function () { copiar(resumenL2(), $('resumen-l2'), $('estado-l2')); });
+  $('btn-descargar-l2').addEventListener('click', function () { descargarTexto(resumenL2(), 'sesion-8-laboratorio-2.txt', $('resumen-l2'), $('estado-l2')); });
+
+  function pintarL2() {
+    var c = caso(), e = ec();
+    todos('.sin-caso').forEach(function (z) {
+      z.hidden = !!c;
+      if (!c && !z.firstChild) {
+        var n = crear('div', 'nota');
+        var p = crear('p', '', 'Primero hay que elegir un negocio en el paso 1. ');
+        p.appendChild(crear('a', '', 'Ir al paso 1')).href = '#laboratorio-2-paso-1';
+        n.appendChild(p);
+        z.appendChild(n);
+      }
+    });
+    todos('.con-caso').forEach(function (z) { z.hidden = !c; });
+    if (!c) { $('caso-elegido').textContent = ''; return; }
+    resultado($('caso-elegido'), 'ok', (solo() ? 'Elegiste: ' : 'Eligieron: ') + c.nombre + '.', T('Todo el laboratorio usa sus datos. Si cambian de negocio, lo que escribieron para este queda guardado.', 'Todo el laboratorio usa sus datos. Si cambias de negocio, lo que escribiste para este queda guardado.'));
+    $('fuente-l2').textContent = fuenteL2();
+    // Paso 4
+    var s = elegidas();
+    $('b4-pendiente').hidden = s.modo !== 'pendiente';
+    $('b4-falla').hidden = s.modo !== 'falla';
+    $('b4-preparada').hidden = s.modo !== 'preparada';
+    $('b4-trabajo').hidden = s.modo === 'pendiente';
+    if (s.modo === 'falla') {
+      opcionesSelect($('b4-cual'), s.f, s.cual);
+      $('b4-cual-resp').textContent = 'Lo que respondió: ' + o(e.p['p' + s.cual].r);
+    }
+    if (s.modo === 'preparada') {
+      resultado($('b4-preparada-res'), 'ok', 'Ninguna de las cuatro pruebas falló.', T('Muy bien. Aun así, miren esta respuesta de otro asistente del mismo negocio y corríjanla.', 'Muy bien. Aun así, mira esta respuesta de otro asistente del mismo negocio y corrígela.'));
+      $('b4-falla-r').textContent = c.falla.r;
+      $('b4-falla-explica').textContent = explicaFalla(c);
+    }
+    if (s.modo !== 'pendiente') opcionesSelect($('b4-rb'), s.buenas, s.rb);
+    $('ejemplo-v2').textContent = ejemploV2(c);
+    // Paso 6
+    $('v2-emisor').textContent = 'Emitida por ' + c.v2.emisor + '.';
+    $('v2-cambio').textContent = lineaV2(c);
+    $('fuente-v2').textContent = fuenteTexto(c, 2);
+    // Paso 7
+    $('frase-rec').textContent = fraseRec();
+    $('resumen-l2').textContent = resumenL2();
+  }
+
+  /* ---------- Vista para presentar ---------- */
+  var antesDePresentar = null;
+  var pantallaCompleta = false;
+  function tarjetaPres(n, titulo, clase, partes) {
+    var li = crear('li', 'pres-tarjeta ' + clase);
+    var h = crear('h3');
+    var num = crear('span', 'num', String(n)); num.setAttribute('aria-hidden', 'true');
+    h.appendChild(num); h.appendChild(document.createTextNode(titulo));
+    li.appendChild(h);
+    partes.forEach(function (x) { if (x) li.appendChild(x); });
+    return li;
+  }
+  function parrafo(etq, texto) {
+    var p = crear('p');
+    if (etq) p.appendChild(crear('span', 'etq', etq));
+    p.appendChild(document.createTextNode(texto));
+    return p;
+  }
+  function armarPresentacion() {
+    var c = caso(), e = ec();
+    var g = $('pres-grid');
+    g.textContent = '';
+    $('pres-titulo').textContent = c.nombre;
+    var s = elegidas();
+    var pend = T('(sin escribir: complétenlo en la plantilla del paso 2)', '(sin escribir: complétalo en la plantilla del paso 2)');
+    g.appendChild(tarjetaPres(1, 'El problema', 't1', [
+      parrafo('', e.plant.problema.trim() || pend),
+      e.plant.usuario.trim() ? parrafo('Usuario', e.plant.usuario.trim()) : null
+    ]));
+    var falla_ = [];
+    if (s.modo === 'falla') {
+      falla_.push(parrafo('Consulta', '"' + c.pruebas[s.cual].q + '"'));
+      falla_.push(parrafo('Respuesta del asistente', o(e.p['p' + s.cual].r)));
+      falla_.push(parrafo('Estado', nombreEstado(e.p['p' + s.cual].est)));
+    } else if (s.modo === 'preparada') {
+      falla_.push(crear('span', 'rotulo', 'Respuesta simulada para el ejercicio'));
+      falla_.push(parrafo('Respuesta', '"' + c.falla.r + '"'));
+      falla_.push(parrafo('Por qué falla', 'La capacidad no dice cuántos cupos quedan libres.'));
+      falla_.push(parrafo('La volvimos a probar con', '"' + c.mixta.q + '"'));
+    } else {
+      falla_.push(parrafo('', T('(todavía no marcan las pruebas del paso 3)', '(todavía no marcas las pruebas del paso 3)')));
+    }
+    g.appendChild(tarjetaPres(2, 'Una falla', 't2', falla_));
+    var corr = [parrafo(T('Qué cambiamos y por qué', 'Qué cambié y por qué'), o(e.cambio))];
+    var rf = repruebaFalla();
+    if (rf) {
+      var ul = crear('ul');
+      ul.appendChild(crear('li', '', '"' + rf.q + '" → ' + nombreEstado(e.rpf.est)));
+      if (s.rb != null) ul.appendChild(crear('li', '', '"' + c.pruebas[s.rb].q + '" → ' + nombreEstado(e.rpb.est)));
+      var p = crear('p'); p.appendChild(crear('span', 'etq', 'Al volver a probar'));
+      corr.push(p); corr.push(ul);
+    }
+    g.appendChild(tarjetaPres(3, 'La corrección', 't3', corr));
+    g.appendChild(tarjetaPres(4, 'La recomendación', 't4', [
+      parrafo('', e.recPara.trim() || e.recFalta.trim() ? fraseRec() : T('(sin escribir: complétenla en el paso 7)', '(sin escribir: complétala en el paso 7)')),
+      parrafo('Revisa y aprueba antes de publicar', sinPunto(e.plant.aprueba) || '(sin escribir)')
+    ]));
+  }
+  function abrirPresentacion() {
+    if (!caso()) return;
+    antesDePresentar = { y: window.scrollY, foco: document.activeElement };
+    armarPresentacion();
+    $('presentar').hidden = false;
+    document.body.classList.add('presentando');
+    pantallaCompleta = false;
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        el.requestFullscreen().then(function () { pantallaCompleta = true; }, function () { /* sigue en la ventana */ });
+      }
+    } catch (err) { /* sin pantalla completa: la vista funciona igual */ }
+    $('pres-titulo').focus();
+  }
+  function cerrarPresentacion() {
+    if ($('presentar').hidden) return;
+    $('presentar').hidden = true;
+    document.body.classList.remove('presentando');
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (err) { /* nada */ }
+    pantallaCompleta = false;
+    if (antesDePresentar) {
+      window.scrollTo(0, antesDePresentar.y);
+      if (antesDePresentar.foco && antesDePresentar.foco.focus) antesDePresentar.foco.focus();
+    }
+  }
+  $('btn-presentar').addEventListener('click', abrirPresentacion);
+  $('btn-salir-presentar').addEventListener('click', cerrarPresentacion);
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && pantallaCompleta) { pantallaCompleta = false; cerrarPresentacion(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if ($('presentar').hidden) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); cerrarPresentacion(); }
+    else if (ev.key === 'Tab') { ev.preventDefault(); $('btn-salir-presentar').focus(); }
+  });
+
+  /* ---------- La información oficial, siempre a mano ---------- */
+  function pintarCaso(parte, paso) {
+    var z = $('caso-cuerpo');
+    z.textContent = '';
+    var n = parte === 'laboratorio-1' ? L1 : (parte === 'laboratorio-2' ? caso() : null);
+    $('caso').hidden = !n;
+    if (!n) return;
+    var conV2 = parte === 'laboratorio-2' && paso >= 6;
+    $('caso-titulo').textContent = 'Información oficial ' + (conV2 ? 'v2' : 'v1') + ' · ' + n.nombre;
+    var h = crear('h3', '', n.nombre + ' (negocio ficticio)');
+    if (conV2) h.appendChild(crear('span', 'vigente', 'Vigente: v2'));
+    z.appendChild(h);
+    if (conV2) z.appendChild(crear('p', 'emisor', 'Emitida por ' + n.v2.emisor + '. Esta versión reemplaza a la versión 1.'));
+    var ul = crear('ul');
+    lineasFuente(n, conV2 ? 2 : 1).forEach(function (x) { ul.appendChild(crear('li', '', x)); });
+    z.appendChild(ul);
+    if (conV2) {
+      z.appendChild(crear('p', 'antecedente', 'Antecedente, ya no se usa para responder: en la v1, ' + conPunto(servicioV2(n).etiqueta + ': ' + servicioV2(n)[n.v2.campo])));
+    }
+  }
+  $('caso').addEventListener('toggle', function () { estado.caso = $('caso').open; guardar(); });
+
+  /* ---------- Del estado a la página y al revés ---------- */
+  function pintarCampos() {
+    todos('[data-campo]').forEach(function (c) {
+      var v = leer(c.dataset.campo);
+      if (c.type === 'checkbox') c.checked = !!v;
+      else if (c.tagName !== 'SELECT' && c.value !== v) c.value = v == null ? '' : v;
+    });
+    todos('input[type="radio"]').forEach(function (r) { r.checked = (r.value === String(leer(r.name))); });
+  }
+  function pintarModo() {
+    todos('[data-solo]').forEach(function (el) {
+      if (el.dataset.pareja === undefined) el.dataset.pareja = el.textContent;
+      var texto = solo() ? el.dataset.solo : el.dataset.pareja;
+      if (el.textContent !== texto) el.textContent = texto;
+    });
+  }
+  function refrescar() {
+    todos('.nombre-ejemplo').forEach(function (s) {
+      s.textContent = 'Asistente ' + (s.dataset.lab === 'l1' || !caso() ? L1.corto : caso().corto);
+    });
+    pintarModo();
+    pintarL1();
+    pintarL2();
+    pintarPruebas();
+    pintarProductos();
+    pintarPlantillas();
+    pintarCaso(actual.parte, actual.paso);
+  }
+  document.addEventListener('input', function (ev) {
+    var c = ev.target;
+    if (!c.dataset || !c.dataset.campo || c.type === 'checkbox' || c.tagName === 'SELECT') return;
+    escribir(c.dataset.campo, c.value);
+    guardar();
+    refrescar();
+  });
+  document.addEventListener('change', function (ev) {
+    var c = ev.target;
+    if (c.type === 'radio') escribir(c.name, c.value);
+    else if (c.type === 'checkbox' && c.dataset.campo) escribir(c.dataset.campo, c.checked);
+    else if (c.tagName === 'SELECT' && c.dataset.campo) escribir(c.dataset.campo, c.value);
+    else return;
+    guardar();
+    if (c.name === 'l2.caso') pintarCampos();
+    refrescar();
+  });
+
+  /* ---------- Navegación por hash ---------- */
+  var vistas = todos('.vista');
+  var actual = { parte: '', paso: 0 };
+  function leerHash() {
+    var h = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    if (RUTAS[h]) {
+      var g = estado[RUTAS[h].e].paso;
+      return { parte: h, paso: g >= 1 && g <= RUTAS[h].pasos.length ? g : 1, alias: true };
+    }
+    var m = /^(laboratorio-[12])-paso-(\d)$/.exec(h);
+    if (m && Number(m[2]) >= 1 && Number(m[2]) <= RUTAS[m[1]].pasos.length) return { parte: m[1], paso: Number(m[2]) };
+    return { parte: '', paso: 0 };
+  }
+  function irA(conFoco) {
+    cerrarPresentacion();
+    var r = leerHash();
+    if (r.alias) {
+      try { window.history.replaceState(null, '', '#' + r.parte + '-paso-' + r.paso); } catch (e) { /* nada */ }
+    }
+    actual = r;
+    var vista = r.parte ? r.parte + '-paso-' + r.paso : 'inicio';
+    vistas.forEach(function (s) { s.hidden = (s.dataset.vista !== vista); });
+    $('cabecera').hidden = !!r.parte;
+    $('barra').hidden = !r.parte;
+    $('nav').hidden = !r.parte;
+    $('avance').hidden = !r.parte;
+    if ($('caso').open !== estado.caso) $('caso').open = estado.caso;
+    if (r.parte) {
+      var rt = RUTAS[r.parte];
+      $('barra-titulo').textContent = rt.titulo;
+      var ol = $('nav-pasos');
+      ol.textContent = '';
+      ol.classList.toggle('muchos', rt.pasos.length > 5);
+      rt.pasos.forEach(function (p, i) {
+        var li = crear('li', i + 1 === r.paso ? 'actual' : (i + 1 < r.paso ? 'hecho' : ''));
+        var a = crear('a');
+        a.href = '#' + r.parte + '-paso-' + (i + 1);
+        if (i + 1 === r.paso) a.setAttribute('aria-current', 'step');
+        var num = crear('span', 'num', String(i + 1));
+        num.setAttribute('aria-hidden', 'true');
+        var txt = crear('span', 'txt');
+        var nom = crear('span', 'nom');
+        nom.appendChild(crear('span', 'oculto-visual', 'Paso ' + (i + 1) + ': '));
+        nom.appendChild(document.createTextNode(p.n));
+        txt.appendChild(nom);
+        txt.appendChild(crear('span', 'tmp', p.t));
+        a.appendChild(num); a.appendChild(txt);
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      $('btn-continuar').hidden = (r.paso === rt.pasos.length);
+      if (estado[rt.e].paso !== r.paso) { estado[rt.e].paso = r.paso; guardar(); }
+    }
+    refrescar();
+    if (conFoco) {
+      window.scrollTo(0, 0);
+      var seccion = document.querySelector('.vista[data-vista="' + vista + '"]');
+      var h = seccion && seccion.querySelector('h2');
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+  window.addEventListener('hashchange', function () { irA(true); });
+  $('btn-atras').addEventListener('click', function () {
+    window.location.hash = actual.paso > 1 ? '#' + actual.parte + '-paso-' + (actual.paso - 1) : '#inicio';
+  });
+  $('btn-continuar').addEventListener('click', function () {
+    if (actual.parte && actual.paso < RUTAS[actual.parte].pasos.length) {
+      window.location.hash = '#' + actual.parte + '-paso-' + (actual.paso + 1);
+    }
+  });
+
+  $('btn-borrar').addEventListener('click', function () {
+    if (!window.confirm('Se borrarán todas tus respuestas de la sesión 8 en este dispositivo. ¿Quieres continuar?')) return;
+    try { window.localStorage.removeItem(CLAVE); } catch (e) { /* nada */ }
+    estado = inicial();
+    todos('.estado').forEach(function (e) { e.textContent = ''; });
+    pintarCampos();
+    if (window.location.hash === '#inicio') irA(true); else window.location.hash = '#inicio';
+  });
+
+  /* ---------- Arranque ---------- */
+  pintarCampos();
+  irA(false);
+})();
+</script>
+</body>
+</html>

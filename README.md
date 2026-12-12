@@ -15,6 +15,7 @@ sesion-4/index.html           Sesión 4: datos, trato justo y decisiones revisab
 sesion-5/index.html           Sesión 5: flujos de productividad con revisión humana, individual (35 min) y en parejas (45 min)
 sesion-6/index.html           Sesión 6: crear imágenes, audio y video con IA, individual (35 min) y en parejas (45 min)
 sesion-7/index.html           Sesión 7: crear un asistente con fuente controlada, individual (35 min) y en parejas (45 min)
+sesion-8/index.html           Sesión 8: mi primera solución de IA para un negocio, individual (35 min) y en parejas (45 min)
 .github/workflows/pages.yml   Despliegue automático en GitHub Pages
 ```
 
@@ -57,8 +58,11 @@ Direcciones para compartir (un código QR en la primera diapositiva funciona bie
 - Sesión 7, portada: `https://usuario.github.io/repositorio/sesion-7/`
 - Sesión 7, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-7/#laboratorio-1`
 - Sesión 7, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-7/#laboratorio-2`
+- Sesión 8, portada: `https://usuario.github.io/repositorio/sesion-8/`
+- Sesión 8, laboratorio 1 (individual): `https://usuario.github.io/repositorio/sesion-8/#laboratorio-1`
+- Sesión 8, laboratorio 2 (en parejas): `https://usuario.github.io/repositorio/sesion-8/#laboratorio-2`
 
-Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 a 7) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
+Los enlaces `#laboratorio` y `#reto` (sesión 2) y `#laboratorio-1` y `#laboratorio-2` (sesiones 3 a 8) abren cada parte en el paso donde iba el alumno (o en el primero, si no ha empezado). Para el reto, pega el enlace en el chat de Zoom antes de abrir las salas.
 
 Cada cambio que subas a `main` se publica solo.
 
@@ -70,9 +74,13 @@ Cada cambio que subas a `main` se publica solo.
 
 ## Probar antes de la clase
 
-Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 7: `sesion-7/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`.
+Abre `index.html` con doble clic o entra a la dirección publicada. Enlaces directos a los pasos de la sesión 1: `sesion-1/index.html#preparar`, `#caso-guiado`, `#tu-caso`, `#resumen`. En la sesión 2: `sesion-2/index.html#laboratorio-1` a `#laboratorio-3` y `#reto-1` a `#reto-5`. En la sesión 3: `sesion-3/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-3` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 4: `sesion-4/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 5: `sesion-5/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 6: `sesion-6/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`. En la sesión 7: `sesion-7/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-4` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-5`. En la sesión 8: `sesion-8/index.html#laboratorio-1-paso-1` a `#laboratorio-1-paso-5` y `#laboratorio-2-paso-1` a `#laboratorio-2-paso-7`.
 
 Para empezar de cero en un dispositivo, usa el enlace "Borrar mis respuestas" al final del laboratorio.
+
+## Cambiar el contenido de la sesión 8
+
+Todo está en `sesion-8/index.html`, en el objeto `DATOS` al comienzo del bloque `<script>`: la guía para crear el Proyecto en ChatGPT (`guia`), los siete campos de la plantilla (`plantilla`), el flujo, las listas de verificación (`checksCliente`, `checksPub`, `checksV2`), el pedido de la publicación, lo que ya viene escrito en el laboratorio 1 (`l1`) y los cuatro negocios (`negocios`): Sazón Casero (laboratorio 1), Respira, Páginas y Hoja Verde (laboratorio 2). Cada negocio tiene sus dos servicios, dónde inscribirse, el cambio de la v2 y quién la emitió, las cuatro pruebas con su respuesta esperada (y la de la v2 cuando cambia), la consulta de cliente, la falla preparada y la pregunta mixta. Las fuentes v1 y v2 completas, la instrucción versión 1 y las respuestas esperadas con la v2 se arman desde esos datos. Las respuestas esperadas solo se muestran después de pegar una respuesta. Lo que aparece como del asistente está rotulado como "Respuesta simulada para el ejercicio". Todos los negocios son ficticios.
 
 ## Cambiar el contenido de la sesión 7
 
